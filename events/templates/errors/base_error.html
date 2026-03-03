@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Error{% endblock %}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .error-container {
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 50px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+        .error-icon {
+            font-size: 72px;
+            margin-bottom: 20px;
+            color: #dc3545;
+        }
+        .error-code {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 0;
+            color: #343a40;
+        }
+        .error-message {
+            font-size: 24px;
+            margin: 20px 0;
+            color: #495057;
+        }
+        .error-details {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            text-align: left;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+            color: white;
+            text-decoration: none;
+        }
+        .hidden {
+            display: none;
+        }
+        .toggle-details {
+            background: none;
+            border: none;
+            color: #007bff;
+            cursor: pointer;
+            padding: 0;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .toggle-details:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        {% block error_icon %}
+        <div class="error-icon">⚠️</div>
+        {% endblock %}
+        
+        <h1 class="error-code">{% block error_code %}{% endblock %}</h1>
+        <p class="error-message">{% block error_message %}{% endblock %}</p>
+        
+        {% block error_details %}
+        <button class="toggle-details" onclick="toggleDetails()">Show details</button>
+        <div id="errorDetails" class="error-details hidden">
+            {% if exception %}
+            <strong>Error details:</strong><br>
+            {{ exception }}
+            {% endif %}
+            
+            {% if request_path %}
+            <br><br>
+            <strong>Request path:</strong><br>
+            {{ request_path }}
+            {% endif %}
+        </div>
+        {% endblock %}
+        
+        <div class="actions">
+            <a href="{% url 'home' %}" class="btn">Go to Homepage</a>
+            <button onclick="window.history.back()" class="btn" style="background-color: #6c757d; margin-left: 10px;">Go Back</button>
+        </div>
+    </div>
+    
+    <script>
+        function toggleDetails() {
+            const details = document.getElementById('errorDetails');
+            const button = document.querySelector('.toggle-details');
+            
+            if (details.classList.contains('hidden')) {
+                details.classList.remove('hidden');
+                button.textContent = 'Hide details';
+            } else {
+                details.classList.add('hidden');
+                button.textContent = 'Show details';
+            }
+        }
+    </script>
+</body>
+</html>

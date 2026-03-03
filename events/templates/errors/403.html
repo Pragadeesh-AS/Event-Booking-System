@@ -1,0 +1,16 @@
+{% extends 'errors/base_error.html' %}
+
+{% block title %}403 Forbidden - {{ block.super }}{% endblock %}
+
+{% block error_icon %}
+<div class="error-icon">🚫</div>
+{% endblock %}
+
+{% block error_code %}403{% endblock %}
+
+{% block error_message %}Access Denied{% endblock %}
+
+{% block error_details %}
+{{ block.super }}
+<p style="margin-top: 20px;">You don't have permission to access this page. If you believe this is an error, please contact the administrator.</p>
+{% endblock %}

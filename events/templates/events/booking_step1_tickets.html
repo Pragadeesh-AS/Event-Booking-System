@@ -1,0 +1,235 @@
+{% extends 'events/base.html' %}
+{% load static %}
+{% load event_filters %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Progress Bar -->
+            <div class="mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-primary">Step 1</span>
+                    <span class="badge bg-light text-dark">Step 2</span>
+                    <span class="badge bg-light text-dark">Step 3</span>
+                    <span class="badge bg-light text-dark">Step 4</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: 25%"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <small class="text-primary fw-bold">Select Tickets</small>
+                    <small class="text-muted">Payment Method</small>
+                    <small class="text-muted">Payment Details</small>
+                    <small class="text-muted">Confirmation</small>
+                </div>
+            </div>
+
+            <!-- Event Details Card -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-calendar-star me-2"></i>{{ event.title }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <h6 class="text-muted mb-2">Event Details</h6>
+                                <div class="row g-3">
+                                    <div class="col-sm-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-calendar text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted d-block">Date</small>
+                                                <strong>{{ event.date_time|date:"M d, Y" }}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-clock text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted d-block">Time</small>
+                                                <strong>{{ event.date_time|time:"H:i" }}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted d-block">Location</small>
+                                                <strong>{{ event.location|truncatechars:30 }}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-users text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted d-block">Available</small>
+                                                <strong>{{ event.available_seats }} seats</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% if event.description %}
+                            <div class="mb-3">
+                                <h6 class="text-muted mb-2">Description</h6>
+                                <p class="text-muted">{{ event.description|truncatewords:20 }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="bg-light rounded p-3">
+                                <h6 class="text-muted mb-2">Ticket Price</h6>
+                                <div class="display-6 text-primary fw-bold">₹{{ event.price_per_seat|safe_price|floatformat:0 }}</div>
+                                <small class="text-muted">per person</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ticket Selection Form -->
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-ticket-alt me-2"></i>Select Number of Tickets
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <label for="num_tickets" class="form-label fw-bold">
+                                    <i class="fas fa-hashtag me-1"></i>Number of Tickets
+                                </label>
+                                <select name="num_tickets" id="num_tickets" class="form-select form-select-lg" required>
+                                    <option value="">Select tickets...</option>
+                                    {% for i in "123456789"|make_list %}
+                                        {% if forloop.counter <= max_tickets %}
+                                            <option value="{{ forloop.counter }}">
+                                                {{ forloop.counter }} ticket{{ forloop.counter|pluralize }} - ₹{{ event.price_per_seat|safe_price|mul:forloop.counter|floatformat:0 }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                    {% if max_tickets == 10 %}
+                                        <option value="10">10 tickets - ₹{{ event.price_per_seat|safe_price|mul:10|floatformat:0 }}</option>
+                                    {% endif %}
+                                </select>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Maximum {{ max_tickets }} tickets per booking
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="bg-light rounded p-3 text-center">
+                                    <h6 class="text-muted mb-2">Total Amount</h6>
+                                    <div class="h4 text-success fw-bold" id="total_amount">₹0</div>
+                                    <small class="text-muted">Including all charges</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg" id="continue_btn" disabled>
+                                <i class="fas fa-arrow-right me-2"></i>Continue to Payment Method
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Event Organizer Info -->
+            <div class="card shadow mt-4">
+                <div class="card-body">
+                    <h6 class="text-muted mb-3">
+                        <i class="fas fa-user-tie me-2"></i>Event Organizer
+                    </h6>
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">{{ event.created_by.get_full_name|default:event.created_by.username }}</h6>
+                            <small class="text-muted">{{ event.created_by.email }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Back to Event Button -->
+            <div class="text-center mt-4">
+                <a href="{% url 'event_detail' event.id %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Event Details
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ticketSelect = document.getElementById('num_tickets');
+    const totalAmount = document.getElementById('total_amount');
+    const continueBtn = document.getElementById('continue_btn');
+    const pricePerSeat = {{ event.price_per_seat|safe_price|floatformat:2 }};
+    
+    ticketSelect.addEventListener('change', function() {
+        const numTickets = parseInt(this.value) || 0;
+        const total = numTickets * pricePerSeat;
+        
+        if (numTickets > 0) {
+            totalAmount.textContent = '₹' + total.toLocaleString('en-IN');
+            continueBtn.disabled = false;
+            continueBtn.classList.remove('btn-secondary');
+            continueBtn.classList.add('btn-primary');
+        } else {
+            totalAmount.textContent = '₹0';
+            continueBtn.disabled = true;
+            continueBtn.classList.remove('btn-primary');
+            continueBtn.classList.add('btn-secondary');
+        }
+    });
+});
+</script>
+
+<style>
+.progress-bar {
+    transition: width 0.3s ease;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+}
+
+.form-select:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+.btn:disabled {
+    opacity: 0.6;
+}
+
+@media (max-width: 768px) {
+    .display-6 {
+        font-size: 2rem;
+    }
+}
+</style>
+{% endblock %}

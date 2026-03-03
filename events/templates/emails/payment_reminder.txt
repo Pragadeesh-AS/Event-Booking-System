@@ -1,0 +1,22 @@
+{% load event_filters %}
+Hello {{ user.get_full_name|default:user.username }},
+
+This is a friendly reminder that your booking for "{{ event.title }}" is still pending payment.
+
+Booking Reference: {{ booking.booking_reference }}
+Event: {{ event.title }}
+Date: {{ event.date_time|date:"F j, Y" }}
+Time: {{ event.date_time|time:"g:i A" }}
+Location: {{ event.location }}
+Number of Tickets: {{ booking.num_tickets }}
+Total Amount: ₹{{ booking.total_amount|safe_price|floatformat:2 }}
+
+To complete your booking, please make the payment by clicking the link below:
+{{ payment_url }}
+
+If you have already made the payment, please ignore this email.
+
+Thank you for choosing our service!
+
+Best regards,
+The Event Booking Team

@@ -1,0 +1,68 @@
+{% extends 'events/base.html' %}
+
+{% block content %}
+<div class="container" style="padding-top: 1.5rem;">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">About Event Horizon</h2>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h3 class="text-primary">Our Mission</h3>
+                        <p class="lead">
+                            We aim to provide a seamless and efficient platform for event organizers and attendees to connect,
+                            making event management and ticket booking a hassle-free experience.
+                        </p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h3 class="text-primary">Features</h3>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Easy Event Creation</h5>
+                                        <p class="card-text">Create and manage your events with our intuitive interface.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Secure Booking</h5>
+                                        <p class="card-text">Book your favorite events with our secure payment system.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Real-time Updates</h5>
+                                        <p class="card-text">Get instant notifications about event updates and bookings.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">User Dashboard</h5>
+                                        <p class="card-text">Manage all your events and bookings in one place.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+<div class="text-center mt-4">
+                        <a href="{% url 'event_list' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-calendar-alt me-2"></i>Explore Events
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

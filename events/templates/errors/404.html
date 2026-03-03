@@ -1,0 +1,16 @@
+{% extends 'errors/base_error.html' %}
+
+{% block title %}404 Not Found - {{ block.super }}{% endblock %}
+
+{% block error_icon %}
+<div class="error-icon">🔍</div>
+{% endblock %}
+
+{% block error_code %}404{% endblock %}
+
+{% block error_message %}Page Not Found{% endblock %}
+
+{% block error_details %}
+{{ block.super }}
+<p style="margin-top: 20px;">The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.</p>
+{% endblock %}

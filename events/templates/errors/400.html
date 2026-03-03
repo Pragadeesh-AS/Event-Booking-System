@@ -1,0 +1,16 @@
+{% extends 'errors/base_error.html' %}
+
+{% block title %}400 Bad Request - {{ block.super }}{% endblock %}
+
+{% block error_icon %}
+<div class="error-icon">❌</div>
+{% endblock %}
+
+{% block error_code %}400{% endblock %}
+
+{% block error_message %}Bad Request{% endblock %}
+
+{% block error_details %}
+{{ block.super }}
+<p style="margin-top: 20px;">The server could not understand your request. Please check your input and try again.</p>
+{% endblock %}

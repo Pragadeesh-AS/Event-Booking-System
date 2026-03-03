@@ -1,0 +1,393 @@
+{% extends 'events/base.html' %}
+{% load static %}
+{% load event_filters %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Progress Bar -->
+            <div class="mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-success">Step 1</span>
+                    <span class="badge bg-primary">Step 2</span>
+                    <span class="badge bg-light text-dark">Step 3</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: 67%"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <small class="text-success">Select Tickets</small>
+                    <small class="text-primary fw-bold">Payment & Details</small>
+                    <small class="text-muted">Confirmation</small>
+                </div>
+            </div>
+
+            <!-- Booking Summary -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-receipt me-2"></i>Booking Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h6 class="fw-bold">{{ event.title }}</h6>
+                            <div class="row g-2 mt-2">
+                                <div class="col-sm-6">
+                                    <small class="text-muted">Date & Time:</small><br>
+                                    <strong>{{ event.date_time|date:"M d, Y" }} at {{ event.date_time|time:"H:i" }}</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <small class="text-muted">Location:</small><br>
+                                    <strong>{{ event.location|truncatechars:30 }}</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <small class="text-muted">Number of Tickets:</small><br>
+                                    <strong>{{ booking_data.num_tickets }} ticket{{ booking_data.num_tickets|pluralize }}</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <small class="text-muted">Price per Ticket:</small><br>
+                                    <strong>₹{{ event.price_per_seat|safe_price|floatformat:0 }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="bg-light rounded p-3">
+                                <h6 class="text-muted mb-2">Total Amount</h6>
+                                <div class="display-6 text-success fw-bold">₹{{ booking_data.total_amount|safe_price|floatformat:0 }}</div>
+                                <small class="text-muted">Final amount</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Method & Details -->
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>Payment Method & Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="payment_form">
+                        {% csrf_token %}
+
+                        <!-- Payment Method Selection -->
+                        <div class="row g-3 mb-4 justify-content-center">
+                            <!-- QR Scanner Option -->
+                            <div class="col-md-6">
+                                <div class="payment-option" data-method="scanner">
+                                    <input type="radio" name="payment_method" value="scanner" id="scanner" class="d-none">
+                                    <label for="scanner" class="payment-card">
+                                        <div class="text-center p-4">
+                                            <div class="payment-icon mb-3">
+                                                <i class="fas fa-qrcode"></i>
+                                            </div>
+                                            <h6 class="fw-bold">QR Scanner</h6>
+                                            <p class="text-muted small mb-0">Scan QR code to pay</p>
+                                            <div class="payment-features mt-2">
+                                                <small class="text-success">
+                                                    <i class="fas fa-check me-1"></i>Secure & Fast
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Card Option -->
+                            <div class="col-md-6">
+                                <div class="payment-option" data-method="card">
+                                    <input type="radio" name="payment_method" value="card" id="card" class="d-none">
+                                    <label for="card" class="payment-card">
+                                        <div class="text-center p-4">
+                                            <div class="payment-icon mb-3">
+                                                <i class="fas fa-credit-card"></i>
+                                            </div>
+                                            <h6 class="fw-bold">Credit/Debit Card</h6>
+                                            <p class="text-muted small mb-0">Pay with your card</p>
+                                            <div class="payment-features mt-2">
+                                                <small class="text-success">
+                                                    <i class="fas fa-check me-1"></i>Reliable & Secure
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Details Forms -->
+                        <div id="payment_details_section" style="display: none;">
+                            <hr class="my-4">
+
+                            <!-- QR Scanner Payment Form -->
+                            <div id="scanner_details" class="payment-details" style="display: none;">
+                                <h6 class="text-primary mb-3">
+                                    <i class="fas fa-qrcode me-2"></i>QR Code Payment
+                                </h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        {% if event.payment_qr_code %}
+                                        <div class="text-center">
+                                            <h6 class="mb-3">Scan this QR Code to Pay</h6>
+                                            <div class="qr-code-container">
+                                                <img src="{{ event.payment_qr_code.url }}" alt="Payment QR Code" class="img-fluid rounded shadow" style="max-width: 200px;">
+                                            </div>
+                                            <div class="mt-3 p-3 bg-light rounded">
+                                                <strong>Amount: ₹{{ booking_data.total_amount|safe_price|floatformat:0 }}</strong>
+                                            </div>
+                                        </div>
+                                        {% else %}
+                                        <div class="alert alert-warning text-center">
+                                            <i class="fas fa-exclamation-triangle me-2"></i>
+                                            QR Code not available. Please contact the organizer.
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="scanner_transaction_id" class="form-label fw-bold">
+                                            <i class="fas fa-hashtag me-1"></i>Transaction ID
+                                        </label>
+                                        <input type="text" class="form-control" id="scanner_transaction_id" name="transaction_id"
+                                               placeholder="Enter transaction ID">
+                                        <div class="form-text">Enter the transaction ID after payment</div>
+
+                                        <label for="scanner_payment_notes" class="form-label fw-bold mt-3">
+                                            <i class="fas fa-sticky-note me-1"></i>Payment Notes (Optional)
+                                        </label>
+                                        <textarea class="form-control" id="scanner_payment_notes" name="payment_notes" rows="3"
+                                                  placeholder="Any additional payment details..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card Payment Form -->
+                            <div id="card_details" class="payment-details" style="display: none;">
+                                <h6 class="text-primary mb-3">
+                                    <i class="fas fa-credit-card me-2"></i>Card Payment Details
+                                </h6>
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <div class="alert alert-warning">
+                                            <i class="fas fa-exclamation-triangle me-2"></i>
+                                            <strong>Note:</strong> This is a demo form. Please contact the organizer for actual payment processing.
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="card_number" class="form-label fw-bold">
+                                            <i class="fas fa-credit-card me-1"></i>Card Number
+                                        </label>
+                                        <input type="text" class="form-control" id="card_number" name="card_number"
+                                               placeholder="1234 5678 9012 3456" maxlength="19">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="card_holder_name" class="form-label fw-bold">
+                                            <i class="fas fa-user me-1"></i>Cardholder Name
+                                        </label>
+                                        <input type="text" class="form-control" id="card_holder_name" name="card_holder_name"
+                                               placeholder="John Doe">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="card_expiry" class="form-label fw-bold">
+                                            <i class="fas fa-calendar me-1"></i>Expiry Date
+                                        </label>
+                                        <input type="text" class="form-control" id="card_expiry" name="card_expiry"
+                                               placeholder="MM/YY" maxlength="5">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="card_transaction_id" class="form-label fw-bold">
+                                            <i class="fas fa-hashtag me-1"></i>Transaction Reference
+                                        </label>
+                                        <input type="text" class="form-control" id="card_transaction_id" name="transaction_id"
+                                               placeholder="Transaction reference">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Additional Notes -->
+                            <div class="mt-4">
+                                <label for="general_payment_notes" class="form-label fw-bold">
+                                    <i class="fas fa-comment me-1"></i>Additional Notes (Optional)
+                                </label>
+                                <textarea class="form-control" id="general_payment_notes" name="payment_notes" rows="2"
+                                          placeholder="Any special instructions or notes for the organizer..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'direct_booking' event.id %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg" id="complete_booking_btn" disabled>
+                                <i class="fas fa-check-circle me-2"></i>Complete Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Security Notice -->
+            <div class="alert alert-info mt-4">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-shield-alt text-info me-3" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <h6 class="mb-1">Secure Payment</h6>
+                        <small>Your payment information is encrypted and secure. We never store your payment details.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.payment-card {
+    display: block;
+    border: 2px solid #e3e6f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+    height: 100%;
+}
+
+.payment-card:hover {
+    border-color: #4e73df;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(78, 115, 223, 0.2);
+}
+
+.payment-option input:checked + .payment-card {
+    border-color: #4e73df;
+    background: #f8f9fc;
+    box-shadow: 0 4px 15px rgba(78, 115, 223, 0.3);
+}
+
+.payment-icon {
+    font-size: 2.5rem;
+    color: #4e73df;
+}
+
+.payment-option input:checked + .payment-card .payment-icon {
+    color: #2e59d9;
+}
+
+.progress-bar {
+    transition: width 0.3s ease;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+}
+
+@media (max-width: 768px) {
+    .col-md-4 {
+        margin-bottom: 1rem;
+    }
+    
+    .d-flex.justify-content-between {
+        flex-direction: column;
+        gap: 1rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const paymentOptions = document.querySelectorAll('input[name="payment_method"]');
+    const completeBookingBtn = document.getElementById('complete_booking_btn');
+    const paymentDetailsSection = document.getElementById('payment_details_section');
+    const paymentDetails = document.querySelectorAll('.payment-details');
+
+    // Format card number input
+    const cardNumberInput = document.getElementById('card_number');
+    if (cardNumberInput) {
+        cardNumberInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            e.target.value = formattedValue;
+        });
+    }
+
+    // Format expiry date input
+    const expiryInput = document.getElementById('card_expiry');
+    if (expiryInput) {
+        expiryInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        });
+    }
+
+    paymentOptions.forEach(option => {
+        option.addEventListener('change', function() {
+            // Show payment details section
+            paymentDetailsSection.style.display = 'block';
+
+            // Hide all payment detail forms
+            paymentDetails.forEach(detail => detail.style.display = 'none');
+
+            // Show selected payment detail form
+            const selectedDetail = document.getElementById(this.value + '_details');
+            if (selectedDetail) {
+                selectedDetail.style.display = 'block';
+            }
+
+            // Enable complete booking button
+            completeBookingBtn.disabled = false;
+        });
+    });
+
+    // Form validation
+    const form = document.getElementById('payment_form');
+    form.addEventListener('submit', function(e) {
+        const selectedMethod = document.querySelector('input[name="payment_method"]:checked');
+
+        if (!selectedMethod) {
+            e.preventDefault();
+            alert('Please select a payment method.');
+            return;
+        }
+
+        // Check required fields based on selected method
+        let requiredFields = [];
+
+        if (selectedMethod.value === 'scanner') {
+            requiredFields = ['transaction_id'];
+        } else if (selectedMethod.value === 'card') {
+            requiredFields = ['transaction_id'];
+        }
+
+        let isValid = true;
+        requiredFields.forEach(fieldName => {
+            const field = document.querySelector(`input[name="${fieldName}"]`);
+            if (field && !field.value.trim()) {
+                isValid = false;
+                field.classList.add('is-invalid');
+            } else if (field) {
+                field.classList.remove('is-invalid');
+            }
+        });
+
+        if (!isValid) {
+            e.preventDefault();
+            alert('Please fill in all required fields.');
+        }
+    });
+});
+</script>
+{% endblock %}

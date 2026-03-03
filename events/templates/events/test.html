@@ -1,0 +1,145 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend Test Page</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'events/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'events/css/modern-style.css' %}">
+    
+    <style>
+        .test-section {
+            padding: 2rem;
+            margin: 1rem 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-pass { border-color: #28a745; background-color: #d4edda; }
+        .test-fail { border-color: #dc3545; background-color: #f8d7da; }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="text-center mb-5">Frontend Test Page</h1>
+        
+        <!-- Bootstrap Test -->
+        <div class="test-section test-pass">
+            <h3><i class="fas fa-check-circle text-success"></i> Bootstrap Test</h3>
+            <p>If you can see this styled section with proper spacing and colors, Bootstrap is working.</p>
+            <button class="btn btn-primary">Primary Button</button>
+            <button class="btn btn-success">Success Button</button>
+            <button class="btn btn-warning">Warning Button</button>
+        </div>
+        
+        <!-- Font Awesome Test -->
+        <div class="test-section test-pass">
+            <h3><i class="fas fa-icons text-primary"></i> Font Awesome Test</h3>
+            <p>If you can see icons below, Font Awesome is working:</p>
+            <div class="fs-2">
+                <i class="fas fa-home text-primary"></i>
+                <i class="fas fa-user text-success"></i>
+                <i class="fas fa-calendar text-warning"></i>
+                <i class="fas fa-envelope text-danger"></i>
+                <i class="fas fa-star text-info"></i>
+            </div>
+        </div>
+        
+        <!-- Custom CSS Test -->
+        <div class="test-section">
+            <h3><i class="fas fa-palette text-info"></i> Custom CSS Test</h3>
+            <p>Testing custom styles:</p>
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Custom Card</h5>
+                    <p class="card-text">This card should have custom styling if CSS is loaded.</p>
+                    <a href="#" class="btn btn-primary">Custom Button</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- JavaScript Test -->
+        <div class="test-section">
+            <h3><i class="fas fa-code text-warning"></i> JavaScript Test</h3>
+            <p>Testing JavaScript functionality:</p>
+            <button class="btn btn-info" onclick="testJS()">Click to Test JavaScript</button>
+            <div id="js-result" class="mt-2"></div>
+        </div>
+        
+        <!-- Static Files Test -->
+        <div class="test-section">
+            <h3><i class="fas fa-file text-secondary"></i> Static Files Test</h3>
+            <p>Static file paths:</p>
+            <ul>
+                <li>Style CSS: {% static 'events/css/style.css' %}</li>
+                <li>Modern CSS: {% static 'events/css/modern-style.css' %}</li>
+                <li>Main JS: {% static 'events/js/main.js' %}</li>
+            </ul>
+        </div>
+        
+        <!-- Navigation Test -->
+        <div class="test-section">
+            <h3><i class="fas fa-bars text-dark"></i> Navigation Test</h3>
+            <nav class="navbar navbar-expand-lg navbar-light bg-light">
+                <div class="container-fluid">
+                    <a class="navbar-brand" href="#">
+                        <i class="fas fa-calendar-star"></i> Test Navbar
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTest">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarTest">
+                        <ul class="navbar-nav">
+                            <li class="nav-item">
+                                <a class="nav-link" href="#"><i class="fas fa-home"></i> Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#"><i class="fas fa-calendar"></i> Events</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Debug Info -->
+        <div class="test-section">
+            <h3><i class="fas fa-bug text-danger"></i> Debug Information</h3>
+            <p><strong>Django Debug Mode:</strong> {{ debug }}</p>
+            <p><strong>User:</strong> {{ user }}</p>
+            <p><strong>Request Path:</strong> {{ request.path }}</p>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{% static 'events/js/main.js' %}"></script>
+    
+    <script>
+        function testJS() {
+            document.getElementById('js-result').innerHTML = 
+                '<div class="alert alert-success"><i class="fas fa-check"></i> JavaScript is working!</div>';
+        }
+        
+        // Test jQuery
+        $(document).ready(function() {
+            console.log('jQuery loaded successfully');
+        });
+        
+        // Test if custom JS loaded
+        if (typeof window !== 'undefined') {
+            console.log('Custom JS file loaded');
+        }
+    </script>
+</body>
+</html>

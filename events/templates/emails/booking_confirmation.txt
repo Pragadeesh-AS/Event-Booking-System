@@ -1,0 +1,22 @@
+{% load event_filters %}
+Hello {{ user.get_full_name|default:user.username }},
+
+Thank you for your booking! Here are the details:
+
+Event: {{ event.title }}
+Date: {{ event.start_date|date:"l, F j, Y" }}
+Time: {{ event.start_time|time:"g:i A" }} - {{ event.end_time|time:"g:i A" }}
+Location: {{ event.location }}
+
+Booking Reference: {{ booking.booking_reference }}
+Number of Tickets: {{ booking.num_tickets }}
+Total Amount: ₹{{ booking.total_amount|safe_price|floatformat:2 }}
+
+You can view your booking details and download your tickets by visiting your account dashboard.
+
+If you have any questions or need to make changes to your booking, please contact us at {{ support_email }}.
+
+We look forward to seeing you at the event!
+
+Best regards,
+The {{ site_name }} Team

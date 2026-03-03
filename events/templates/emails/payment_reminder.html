@@ -1,0 +1,91 @@
+{% load event_filters %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Reminder: {{ event.title }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            padding: 20px;
+            border: 1px solid #dddddd;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #777777;
+            text-align: center;
+        }
+        .booking-details {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Complete Your Booking</h1>
+    </div>
+    
+    <div class="content">
+        <p>Hello {{ user.get_full_name|default:user.username }},</p>
+        
+        <p>This is a friendly reminder that your booking for <strong>{{ event.title }}</strong> is still pending payment.</p>
+        
+        <div class="booking-details">
+            <h3>Booking Details</h3>
+            <p><strong>Booking Reference:</strong> {{ booking.booking_reference }}</p>
+            <p><strong>Event:</strong> {{ event.title }}</p>
+            <p><strong>Date:</strong> {{ event.date_time|date:"F j, Y" }}</p>
+            <p><strong>Time:</strong> {{ event.date_time|time:"g:i A" }}</p>
+            <p><strong>Location:</strong> {{ event.location }}</p>
+            <p><strong>Number of Tickets:</strong> {{ booking.num_tickets }}</p>
+            <p><strong>Total Amount:</strong> ₹{{ booking.total_amount|safe_price|floatformat:2 }}</p>
+        </div>
+        
+        <p>To complete your booking, please make the payment by clicking the button below:</p>
+        
+        <div style="text-align: center;">
+            <a href="{{ payment_url }}" class="button">Complete Payment</a>
+        </div>
+        
+        <p>If you have already made the payment, please ignore this email.</p>
+        
+        <p>Thank you for choosing our service!</p>
+        
+        <p>Best regards,<br>The Event Booking Team</p>
+    </div>
+    
+    <div class="footer">
+        <p>This is an automated message. Please do not reply to this email.</p>
+        <p>&copy; {% now "Y" %} Event Booking System. All rights reserved.</p>
+    </div>
+</body>
+</html>

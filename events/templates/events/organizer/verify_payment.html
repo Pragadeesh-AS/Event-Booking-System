@@ -1,0 +1,278 @@
+{% extends 'events/organizer/base_organizer.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block organizer_content %}
+<div class="card border-0 shadow-sm">
+    {% if not user.is_authenticated %}
+        <div class="alert alert-warning">You need to be logged in to view this page.</div>
+    {% else %}
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="fas fa-clipboard-check me-2"></i>Verify Payment #{{ booking.id }}
+        </h5>
+        <span class="badge bg-{% if booking.payment_status == 'verified' %}success{% elif booking.payment_status == 'rejected' %}danger{% else %}warning{% endif %}">
+            {{ booking.get_payment_status_display|title }}
+        </span>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <div class="d-flex">
+                <i class="fas fa-info-circle fa-2x me-3 mt-1"></i>
+                <div>
+                    <h6 class="alert-heading">Payment Verification</h6>
+                    <p class="mb-0">
+                        Please review the payment details below and verify or reject the payment.
+                        The user will be notified of your decision.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>Event & Booking Details
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Event:</dt>
+                            <dd class="col-sm-8">
+                                <a href="{% url 'event_detail' booking.event.id %}" class="text-decoration-none">
+                                    {{ booking.event.title }}
+                                </a>
+                            </dd>
+
+                            <dt class="col-sm-4">Organizer:</dt>
+                            <dd class="col-sm-8">
+                                {% if booking.event.created_by %}
+                                    {{ booking.event.created_by.get_full_name|default:booking.event.created_by.username }}
+                                {% else %}
+                                    Unknown Organizer
+                                {% endif %}
+                            </dd>
+
+                            <dt class="col-sm-4">Event Date:</dt>
+                            <dd class="col-sm-8">{{ booking.event.date_time|date:"F d, Y H:i" }}</dd>
+
+                            <dt class="col-sm-4">Location:</dt>
+                            <dd class="col-sm-8">{{ booking.event.location }}</dd>
+
+                            <dt class="col-sm-4">Booked On:</dt>
+                            <dd class="col-sm-8">{{ booking.booking_date|date:"M d, Y H:i" }}</dd>
+
+                            <dt class="col-sm-4">Tickets:</dt>
+                            <dd class="col-sm-8">{{ booking.num_tickets }}</dd>
+
+                            <dt class="col-sm-4">Total Amount:</dt>
+                            <dd class="col-sm-8 fw-bold">₹{{ booking.total_amount }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">
+                            <i class="fas fa-credit-card me-2"></i>Payment Information
+                        </h6>
+                        <span class="badge bg-{% if booking.payment_status == 'verified' %}success{% elif booking.payment_status == 'rejected' %}danger{% else %}warning{% endif %}">
+                            {{ booking.get_payment_status_display|title }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Payment Method:</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge bg-primary">
+                                    <i class="fas fa-{{ booking.payment_method|lower }}"></i>
+                                    {{ booking.get_payment_method_display|default:"Not specified" }}
+                                </span>
+                            </dd>
+
+                            <dt class="col-sm-4">Transaction ID:</dt>
+                            <dd class="col-sm-8">
+                                <span class="font-monospace">{{ booking.payment_transaction_id|default:"N/A" }}</span>
+                            </dd>
+
+                            <dt class="col-sm-4">Payment Date:</dt>
+                            <dd class="col-sm-8">
+                                <i class="far fa-calendar-alt me-1 text-muted"></i>
+                                {{ booking.payment_date|date:"M d, Y H:i"|default:"N/A" }}
+                            </dd>
+
+                            <dt class="col-sm-4">User:</dt>
+                            <dd class="col-sm-8">
+                                <i class="fas fa-user me-1 text-muted"></i>
+                                {% if booking.user %}
+                                    {{ booking.user.get_full_name|default:booking.user.username }}
+                                    <div class="text-muted small">{{ booking.user.email|default:"No email" }}</div>
+                                {% else %}
+                                    Unknown User
+                                {% endif %}
+                            </dd>
+
+                            {% if booking.payment_notes %}
+                            <dt class="col-sm-4">User Notes:</dt>
+                            <dd class="col-sm-8">
+                                <div class="alert alert-light p-2 mb-0">
+                                    <i class="fas fa-comment-dots text-muted me-2"></i>
+                                    {{ booking.payment_notes }}
+                                </div>
+                            </dd>
+                            {% endif %}
+
+                            {% if booking.verification %}
+                            <dt class="col-sm-4">Verification:</dt>
+                            <dd class="col-sm-8">
+                                <div class="alert {% if booking.verification.is_verified %}alert-success{% else %}alert-danger{% endif %} p-2 mb-0">
+                                    <div class="d-flex">
+                                        <i class="fas fa-{% if booking.verification.is_verified %}check-circle{% else %}times-circle{% endif %} mt-1 me-2"></i>
+                                        <div>
+                                            <strong>
+                                                {% if booking.verification.is_verified %}
+                                                    Payment Verified
+                                                {% else %}
+                                                    Payment Rejected
+                                                {% endif %}
+                                            </strong>
+                                            {% if booking.verification.verification_notes %}
+                                                <div class="small">{{ booking.verification.verification_notes }}</div>
+                                            {% endif %}
+                                            <div class="text-muted small mt-1">
+                                                {{ booking.verification.verified_at|date:"M d, Y H:i" }}
+                                                {% if booking.verification.verified_by %}
+                                                    by {{ booking.verification.verified_by.get_full_name|default:booking.verification.verified_by.username|default:"Unknown User" }}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </dd>
+                            {% endif %}
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if booking.payment_status != 'verified' and booking.payment_status != 'rejected' %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">
+                    <i class="fas fa-clipboard-check me-2"></i>Verify Payment
+                </h6>
+            </div>
+            <div class="card-body">
+                <!-- Verification notes -->
+                <div class="mb-4">
+                    <label for="verification_notes" class="form-label">
+                        <i class="fas fa-edit me-1"></i>Verification Notes
+                        <small class="text-muted">(Visible to the user if payment is rejected)</small>
+                    </label>
+                    <div class="form-text">
+                        Please use the buttons below to approve or reject this payment.
+                    </div>
+                </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'manage_payments' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i> Back to Payments
+                        </a>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <!-- Approve Form -->
+                                <div class="card border-success">
+                                    <div class="card-header bg-success text-white">
+                                        <h6 class="mb-0"><i class="fas fa-check-circle me-2"></i>Approve Payment</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text">This will:</p>
+                                        <ul class="list-unstyled">
+                                            <li><i class="fas fa-check text-success me-2"></i>Confirm the booking</li>
+                                            <li><i class="fas fa-check text-success me-2"></i>Notify the customer</li>
+                                            <li><i class="fas fa-check text-success me-2"></i>Allow ticket download</li>
+                                        </ul>
+                                        <form method="post" action="{% url 'verify_payment' booking.id %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="approve">
+                                            <input type="hidden" name="verification_notes" value="Payment approved by organizer">
+                                            <button type="submit" class="btn btn-success btn-lg w-100"
+                                                    {% if booking.payment_status == 'verified' or booking.payment_status == 'rejected' %}disabled{% endif %}>
+                                                <i class="fas fa-check-circle me-2"></i> Approve Payment
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <!-- Reject Form -->
+                                <div class="card border-danger">
+                                    <div class="card-header bg-danger text-white">
+                                        <h6 class="mb-0"><i class="fas fa-times-circle me-2"></i>Reject Payment</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text">This will:</p>
+                                        <ul class="list-unstyled">
+                                            <li><i class="fas fa-times text-danger me-2"></i>Cancel the booking</li>
+                                            <li><i class="fas fa-times text-danger me-2"></i>Restore available seats</li>
+                                            <li><i class="fas fa-times text-danger me-2"></i>Notify the customer</li>
+                                        </ul>
+                                        <form method="post" action="{% url 'verify_payment' booking.id %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="reject">
+                                            <div class="mb-3">
+                                                <label for="rejection_reason" class="form-label">Reason for rejection:</label>
+                                                <textarea class="form-control" id="rejection_reason" name="verification_notes"
+                                                         rows="3" required placeholder="Please provide a clear reason for rejecting this payment..."></textarea>
+                                            </div>
+                                            <button type="submit" class="btn btn-danger btn-lg w-100"
+                                                    {% if booking.payment_status == 'verified' or booking.payment_status == 'rejected' %}disabled{% endif %}>
+                                                <i class="fas fa-times-circle me-2"></i> Reject Payment
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-{% if booking.payment_status == 'verified' %}success{% else %}danger{% endif %} mb-4">
+            <div class="d-flex">
+                <i class="fas fa-{% if booking.payment_status == 'verified' %}check-circle{% else %}times-circle{% endif %} fa-2x me-3 mt-1"></i>
+                <div>
+                    <h5 class="alert-heading">
+                        Payment Already {% if booking.payment_status == 'verified' %}Verified{% else %}Rejected{% endif %}
+                    </h5>
+                    <p class="mb-0">
+                        This payment has already been marked as <strong>{{ booking.get_payment_status_display|lower }}</strong>.
+                        {% if booking.verification and booking.verification.verification_notes %}
+                            <div class="mt-2">
+                                <strong>Notes:</strong> {{ booking.verification.verification_notes }}
+                            </div>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-end">
+            <a href="{% url 'manage_payments' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Back to Payments
+            </a>
+        </div>
+        {% endif %}
+
+
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

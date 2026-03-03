@@ -1,0 +1,86 @@
+{% extends 'events/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container" style="padding-top: 1.5rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">Contact Us</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <h4 class="text-primary">Get in Touch</h4>
+                            <p class="text-muted">Have questions or feedback? We'd love to hear from you!</p>
+                            
+                            <div class="mt-4">
+                                <div class="d-flex mb-3">
+                                    <div class="me-3 text-primary">
+                                        <i class="fas fa-map-marker-alt fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <h5>Our Location</h5>
+                                        <p class="mb-0">Sri Eshwar College<br>Coimbatore</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex mb-3">
+                                    <div class="me-3 text-primary">
+                                        <i class="fas fa-phone fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <h5>Call Us</h5>
+                                        <p class="mb-0">+91 62646 06598<br>Mon - Fri, 9:00 AM - 6:00 PM</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex">
+                                    <div class="me-3 text-primary">
+                                        <i class="fas fa-envelope fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <h5>Email Us</h5>
+                                        <p class="mb-0">pragadeesh.as2024cse@sece.ac.in</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="social-links mt-4">
+                                <h5>Follow Us</h5>
+                                <a href="#" class="me-3 text-primary"><i class="fab fa-facebook-f fa-2x"></i></a>
+                                <a href="#" class="me-3 text-primary"><i class="fab fa-twitter fa-2x"></i></a>
+                                <a href="#" class="me-3 text-primary"><i class="fab fa-instagram fa-2x"></i></a>
+                                <a href="#" class="me-3 text-primary"><i class="fab fa-linkedin-in fa-2x"></i></a>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h4 class="text-primary">Send us a Message</h4>
+                            <form method="post" class="mt-4">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    {{ form.name|as_crispy_field }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form.email|as_crispy_field }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form.subject|as_crispy_field }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form.message|as_crispy_field }}
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-paper-plane me-2"></i>Send Message
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

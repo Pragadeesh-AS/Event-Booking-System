@@ -1,0 +1,193 @@
+{% extends 'events/base.html' %}
+{% load static %}
+
+{% block title %}Events{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 1.5rem; padding-bottom: 2rem;">
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+            <h1 class="display-4 fw-bold">Upcoming Events</h1>
+            <p class="lead">Discover and book tickets for amazing events happening near you.</p>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="row mb-4">
+        <div class="col-md-8 mx-auto">
+            <form method="get" class="search-form">
+                <div class="input-group">
+                    <input type="text" name="q" class="form-control form-control-lg"
+                           placeholder="Search events..." value="{{ request.GET.q }}">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-search fa-lg me-2"></i>Search
+                    </button>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'event_create' %}" class="btn btn-outline-primary ms-2">
+                        <i class="fas fa-plus fa-lg me-2"></i>Create Event
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Events Grid -->
+    <div class="row g-4">
+        {% for event in events %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                {% if event.image %}
+                    <img src="{{ event.image.url }}" class="card-img-top" alt="{{ event.title }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-light text-center py-5" style="height: 200px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-calendar-day fa-4x text-primary"></i>
+                    </div>
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge bg-primary">{{ event.get_event_type_display }}</span>
+                        <span class="text-muted">{{ event.date_time|date:"M d, Y" }}</span>
+                    </div>
+                    <h5 class="card-title">{{ event.title }}</h5>
+                    <p class="card-text text-muted">
+                        <i class="fas fa-map-marker-alt me-2"></i>{{ event.location }}
+                    </p>
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                {% load event_filters %}
+                                <span class="h5 mb-0 text-primary">₹{{ event.price_per_seat|safe_price|floatformat:0 }}</span>
+                                <small class="text-muted d-block">Per ticket</small>
+                            </div>
+                            <span class="badge bg-{% if event.available_seats > 5 %}success{% else %}warning{% endif %}">
+                                {{ event.available_seats }} seats left
+                            </span>
+                        </div>
+                        <a href="{% url 'event_detail' event.pk %}" class="btn btn-primary w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+            <h4>No events found</h4>
+            <p class="text-muted">
+                {% if request.GET.q %}
+                No events match your search criteria. Try a different search term.
+                {% else %}
+                There are no upcoming events at the moment. Please check back later.
+                {% endif %}
+            </p>
+            {% if user.is_authenticated %}
+            <a href="{% url 'event_create' %}" class="btn btn-primary mt-2">
+                <i class="fas fa-plus fa-lg me-2"></i>Create an Event
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Page navigation" class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" aria-label="First">
+                    <span aria-hidden="true">&laquo;&laquo;</span>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">{{ num }}</a>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" aria-label="Last">
+                    <span aria-hidden="true">&raquo;&raquo;</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .search-form .form-control {
+        border-radius: 50px 0 0 50px;
+        padding-left: 20px;
+    }
+
+    .search-form .btn {
+        border-radius: 0 50px 50px 0;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .search-form .btn i {
+        font-size: 1.2rem;
+    }
+
+    .btn-outline-primary {
+        font-weight: 600;
+        font-size: 1.1rem;
+        padding: 0.75rem 2rem;
+    }
+
+    .btn-outline-primary i {
+        font-size: 1.2rem;
+    }
+
+    .card {
+        transition: transform 0.3s, box-shadow 0.3s;
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .page-item.active .page-link {
+        background-color: #4e73df;
+        border-color: #4e73df;
+    }
+
+    .page-link {
+        color: #4e73df;
+    }
+
+    .page-link:hover {
+        color: #224abe;
+    }
+</style>
+{% endblock %}

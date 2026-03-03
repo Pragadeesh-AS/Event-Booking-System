@@ -1,0 +1,828 @@
+/* Base Event Booking System Styles */
+
+/* Replace all Font Awesome icons with Unicode symbols */
+.fas, .fab, .far, .fal, .fad {
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+    font-weight: normal !important;
+    display: inline-block;
+    font-style: normal;
+    font-variant: normal;
+    text-rendering: auto;
+    line-height: 1;
+    font-size: 1.2em !important;
+}
+
+/* Black and white icon fallbacks with Unicode symbols */
+.fas.fa-home::before, .fa.fa-home::before { content: "⌂"; }
+.fas.fa-calendar::before, .fa.fa-calendar::before { content: "☰"; }
+.fas.fa-calendar-star::before, .fa.fa-calendar-star::before { content: "☰"; }
+.fas.fa-calendar-alt::before, .fa.fa-calendar-alt::before { content: "☰"; }
+.fas.fa-calendar-plus::before, .fa.fa-calendar-plus::before { content: "☰"; }
+.fas.fa-calendar-check::before, .fa.fa-calendar-check::before { content: "☰"; }
+.fas.fa-calendar-times::before, .fa.fa-calendar-times::before { content: "☰"; }
+.fas.fa-user::before, .fa.fa-user::before { content: "👤"; }
+.fas.fa-user-circle::before, .fa.fa-user-circle::before { content: "👤"; }
+.fas.fa-user-plus::before, .fa.fa-user-plus::before { content: "👤"; }
+.fas.fa-user-edit::before, .fa.fa-user-edit::before { content: "👤"; }
+.fas.fa-user-tie::before, .fa.fa-user-tie::before { content: "👤"; }
+.fas.fa-envelope::before, .fa.fa-envelope::before { content: "✉"; }
+.fas.fa-search::before, .fa.fa-search::before { content: "⌕"; }
+.fas.fa-plus::before, .fa.fa-plus::before { content: "+"; }
+.fas.fa-plus-circle::before, .fa.fa-plus-circle::before { content: "+"; }
+.fas.fa-ticket::before, .fa.fa-ticket::before { content: "⊞"; }
+.fas.fa-ticket-alt::before, .fa.fa-ticket-alt::before { content: "⊞"; }
+.fas.fa-sign-in-alt::before, .fa.fa-sign-in-alt::before { content: "→"; }
+.fas.fa-sign-out::before, .fa.fa-sign-out::before { content: "←"; }
+.fas.fa-sign-out-alt::before, .fa.fa-sign-out-alt::before { content: "←"; }
+.fas.fa-cog::before, .fa.fa-cog::before { content: "⚙"; }
+.fas.fa-star::before, .fa.fa-star::before { content: "★"; }
+.fas.fa-star-half-alt::before, .fa.fa-star-half-alt::before { content: "☆"; }
+.fas.fa-heart::before, .fa.fa-heart::before { content: "♥"; }
+.far.fa-heart::before { content: "♡"; }
+.fas.fa-clock::before, .fa.fa-clock::before { content: "⏰"; }
+.fas.fa-map-marker-alt::before, .fa.fa-map-marker-alt::before { content: "⌖"; }
+.fas.fa-users::before, .fa.fa-users::before { content: "⚉"; }
+.fas.fa-music::before, .fa.fa-music::before { content: "♪"; }
+.fas.fa-graduation-cap::before, .fa.fa-graduation-cap::before { content: "⚬"; }
+.fas.fa-theater-masks::before, .fa.fa-theater-masks::before { content: "⚭"; }
+.fas.fa-check-circle::before, .fa.fa-check-circle::before { content: "✓"; }
+.fas.fa-exclamation-triangle::before, .fa.fa-exclamation-triangle::before { content: "⚠"; }
+.fas.fa-exclamation-circle::before, .fa.fa-exclamation-circle::before { content: "!"; }
+.fas.fa-info-circle::before, .fa.fa-info-circle::before { content: "ⓘ"; }
+.fas.fa-credit-card::before, .fa.fa-credit-card::before { content: "⊞"; }
+.fas.fa-money-bill-wave::before, .fa.fa-money-bill-wave::before { content: "⊞"; }
+.fas.fa-shield-check::before, .fa.fa-shield-check::before { content: "⛨"; }
+.fas.fa-shield-alt::before, .fa.fa-shield-alt::before { content: "⛨"; }
+.fas.fa-headset::before, .fa.fa-headset::before { content: "♫"; }
+.fas.fa-fire::before, .fa.fa-fire::before { content: "※"; }
+.fas.fa-tag::before, .fa.fa-tag::before { content: "⚐"; }
+.fas.fa-list::before, .fa.fa-list::before { content: "☰"; }
+.fas.fa-th-large::before, .fa.fa-th-large::before { content: "⊞"; }
+.fas.fa-times::before, .fa.fa-times::before { content: "×"; }
+.fas.fa-save::before, .fa.fa-save::before { content: "⊡"; }
+.fas.fa-arrow-left::before, .fa.fa-arrow-left::before { content: "←"; }
+.fas.fa-trash-alt::before, .fa.fa-trash-alt::before { content: "⌫"; }
+.fas.fa-delete::before, .fa.fa-delete::before { content: "⌫"; }
+.fab.fa-facebook-f::before { content: "f"; }
+.fab.fa-twitter::before { content: "t"; }
+.fab.fa-instagram::before { content: "i"; }
+.fab.fa-linkedin-in::before { content: "in"; }
+
+/* Ensure fallback icons work when Font Awesome fails to load */
+@supports not (font-family: "Font Awesome 6 Free") {
+    .fas, .fab, .far {
+        font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+        font-weight: normal;
+    }
+}
+
+/* Specific fix for navigation user icon */
+#userDropdown .fas.fa-user {
+    display: inline-block !important;
+    width: auto !important;
+    height: auto !important;
+    font-size: 1.1em !important;
+}
+
+/* Ensure user icon is visible even if Font Awesome fails */
+#userDropdown .fas.fa-user::before {
+    content: "👤" !important;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+}
+
+/* Dropdown menu icon fallbacks */
+.dropdown-menu .fas.fa-user::before {
+    content: "👤" !important;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+}
+
+.dropdown-menu .fas.fa-ticket::before {
+    content: "🎫" !important;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+}
+
+.dropdown-menu .fas.fa-calendar::before {
+    content: "📅" !important;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+}
+
+.dropdown-menu .fas.fa-plus::before {
+    content: "➕" !important;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+}
+
+.dropdown-menu .fas.fa-credit-card::before {
+    content: "💳" !important;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+}
+
+.dropdown-menu .fas.fa-sign-out::before {
+    content: "🚪" !important;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+}
+
+/* Ensure all dropdown icons are properly sized and displayed */
+.dropdown-menu .fas {
+    display: inline-block !important;
+    width: auto !important;
+    height: auto !important;
+    font-size: 1.1em !important;
+    margin-right: 0.5rem !important;
+}
+
+/* Make navigation icons bigger and properly aligned */
+.navbar-nav .nav-link span,
+.navbar-brand span,
+.btn span {
+    font-size: 1.2em !important;
+    display: inline-block;
+    vertical-align: baseline;
+    line-height: 1;
+    margin-right: 0.4rem !important;
+}
+
+/* Specific alignment for navigation links */
+.navbar-nav .nav-link {
+    display: flex !important;
+    align-items: center !important;
+    line-height: 1.5 !important;
+}
+
+/* Brand alignment */
+.navbar-brand {
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* Button alignment */
+.btn {
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+/* Make dropdown menu icons bigger and aligned */
+.dropdown-menu span {
+    font-size: 1.1em !important;
+    display: inline-block;
+    vertical-align: baseline;
+    line-height: 1;
+    margin-right: 0.4rem !important;
+}
+
+/* Dropdown item alignment */
+.dropdown-item {
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* User dropdown toggle alignment */
+#userDropdown {
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* Fix navbar alignment issues */
+.navbar-nav {
+    align-items: center !important;
+}
+
+/* Ensure proper spacing for all icon spans */
+span.me-1, span.me-2 {
+    margin-right: 0.4rem !important;
+}
+
+/* Special styling for home icon to make it look better */
+.home-icon {
+    font-family: "Segoe UI Symbol", "Arial Unicode MS", sans-serif !important;
+    font-weight: bold !important;
+    font-size: 1.1em !important;
+}
+
+/* Enhanced Event Card Styles */
+.featured-event-card {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    overflow: hidden;
+    border: none;
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.featured-event-card:hover {
+    transform: translateY(-12px) scale(1.02);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.event-image-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.event-image {
+    width: 100%;
+    height: 260px;
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+}
+
+.event-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    filter: brightness(1.1) contrast(1.05);
+}
+
+.featured-event-card:hover .event-image img {
+    transform: scale(1.15);
+    filter: brightness(1.2) contrast(1.1);
+}
+
+.placeholder-image {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+    color: white;
+    font-size: 3.5rem;
+    font-weight: 300;
+    position: relative;
+}
+
+.placeholder-image::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(1px);
+}
+
+.event-overlay {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-weight: 700;
+    color: #4f46e5;
+    font-size: 1.1rem;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    z-index: 10;
+}
+
+.event-date-badge {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border-radius: 16px;
+    padding: 16px 12px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    min-width: 70px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    z-index: 10;
+}
+
+.event-date-badge .month {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+}
+
+.event-date-badge .day {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1;
+}
+
+.event-content {
+    padding: 32px 28px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+}
+
+.event-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+}
+
+.event-category {
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    color: #475569;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.event-time {
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+}
+
+.event-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #1a1a1a;
+    margin-bottom: 12px;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    letter-spacing: -0.02em;
+}
+
+.event-description {
+    color: #64748b;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-weight: 400;
+}
+
+.event-popularity {
+    border-top: 1px solid #f1f3f4;
+    border-bottom: 1px solid #f1f3f4;
+    padding: 12px 0;
+    margin-bottom: 16px;
+}
+
+.event-rating {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.event-interest {
+    font-size: 0.85rem;
+}
+
+.event-details {
+    margin-bottom: 20px;
+}
+
+.event-details > div {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.event-details > div:last-child {
+    margin-bottom: 0;
+}
+
+.event-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    border-top: 2px solid #f1f5f9;
+    margin-top: auto;
+}
+
+.event-seats {
+    color: #059669;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.event-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.event-actions .btn {
+    border-radius: 12px;
+    font-weight: 600;
+    padding: 12px 24px;
+    font-size: 0.95rem;
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    overflow: hidden;
+}
+
+.event-actions .btn-primary {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    border: none;
+    color: white;
+    box-shadow: 0 4px 20px rgba(79, 70, 229, 0.3);
+}
+
+.event-actions .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(79, 70, 229, 0.4);
+}
+
+.event-actions .btn-outline-secondary {
+    border: 2px solid #e2e8f0;
+    color: #64748b;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.event-actions .btn-outline-secondary:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+}
+
+/* Responsive Event Cards */
+@media (max-width: 768px) {
+    .featured-event-card {
+        margin-bottom: 2rem;
+        border-radius: 16px;
+    }
+
+    .event-image {
+        height: 200px;
+    }
+
+    .event-content {
+        padding: 24px 20px;
+    }
+
+    .event-title {
+        font-size: 1.3rem;
+        margin-bottom: 10px;
+    }
+
+    .event-description {
+        font-size: 0.95rem;
+        margin-bottom: 16px;
+    }
+
+    .event-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .event-footer {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+        padding-top: 16px;
+    }
+
+    .event-actions {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .event-actions .btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+        border-radius: 10px;
+    }
+
+    .event-date-badge {
+        top: 16px;
+        left: 16px;
+        padding: 12px 10px;
+        min-width: 60px;
+    }
+
+    .event-overlay {
+        top: 16px;
+        right: 16px;
+        padding: 10px 16px;
+        font-size: 1rem;
+    }
+}
+
+/* Empty state improvements */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: #f8f9fa;
+    border-radius: 16px;
+    border: 2px dashed #dee2e6;
+}
+
+.empty-state .empty-icon {
+    font-size: 4rem;
+    color: #6c757d;
+    margin-bottom: 1.5rem;
+}
+
+.empty-state h4 {
+    color: #495057;
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    color: #6c757d;
+    margin-bottom: 2rem;
+}
+
+/* Icon fallbacks for when Font Awesome doesn't load */
+.icon-fallback {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    text-align: center;
+}
+
+/* Navbar enhancements */
+.navbar {
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+}
+
+.navbar.scrolled {
+    background: rgba(255, 255, 255, 0.98) !important;
+    box-shadow: 0 2px 30px rgba(0, 0, 0, 0.15);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: #4e73df !important;
+}
+
+.navbar-nav .nav-link {
+    font-weight: 500;
+    color: #5a5c69 !important;
+    transition: color 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover {
+    color: #4e73df !important;
+}
+
+/* Button styles */
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 10px 24px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(78, 115, 223, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(78, 115, 223, 0.4);
+}
+
+.btn-outline-primary {
+    border: 2px solid #4e73df;
+    color: #4e73df;
+    background: transparent;
+}
+
+.btn-outline-primary:hover {
+    background: #4e73df;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Card styles */
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* Alert styles */
+.alert {
+    border: none;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%);
+    color: white;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #e74a3b 0%, #c0392b 100%);
+    color: white;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #f6c23e 0%, #dda20a 100%);
+    color: #856404;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #36b9cc 0%, #258391 100%);
+    color: white;
+}
+
+/* Form styles */
+.form-control {
+    border: 2px solid #e3e6f0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.form-control:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+    transform: translateY(-1px);
+}
+
+/* Badge styles */
+.badge {
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+}
+
+/* Dropdown styles */
+.dropdown-menu {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    padding: 10px 0;
+}
+
+.dropdown-item {
+    padding: 10px 20px;
+    transition: all 0.3s ease;
+}
+
+.dropdown-item:hover {
+    background: #f8f9fc;
+    color: #4e73df;
+}
+
+/* Footer styles */
+footer {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%) !important;
+}
+
+footer a {
+    transition: color 0.3s ease;
+}
+
+footer a:hover {
+    color: #4e73df !important;
+}
+
+/* Social links */
+.social-links a {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+    text-align: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+.social-links a:hover {
+    background: #4e73df;
+    transform: translateY(-3px);
+}
+
+/* Ripple effect for buttons */
+.ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.6);
+    transform: scale(0);
+    animation: ripple-animation 0.6s linear;
+    pointer-events: none;
+}
+
+@keyframes ripple-animation {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* Loading state for buttons */
+.btn.loading {
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 1.25rem;
+    }
+    
+    .btn {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+    }
+    
+    .card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Accessibility improvements */
+.btn:focus,
+.form-control:focus,
+.nav-link:focus {
+    outline: 2px solid #4e73df;
+    outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .btn-primary {
+        background: #000;
+        color: #fff;
+        border: 2px solid #fff;
+    }
+    
+    .card {
+        border: 2px solid #000;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Print styles */
+@media print {
+    .navbar,
+    footer,
+    .btn,
+    .alert {
+        display: none !important;
+    }
+    
+    .card {
+        box-shadow: none;
+        border: 1px solid #000;
+    }
+}

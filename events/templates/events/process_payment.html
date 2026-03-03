@@ -1,0 +1,117 @@
+{% extends 'events/base.html' %}
+{% load static %}
+{% load event_filters %}
+
+{% block title %}Payment Verification - {{ booking.event.title }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 1.5rem; padding-bottom: 2rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Payment Verification Pending</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <div class="d-flex">
+                            <i class="fas fa-info-circle fa-2x me-3 mt-1"></i>
+                            <div>
+                                <h5 class="alert-heading">Your payment is being verified</h5>
+                                <p class="mb-0">
+                                    Thank you for your payment! The organizer will verify your payment details and update the status soon.
+                                    You'll be notified once your booking is confirmed.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="booking-summary mb-4">
+                        <h5>Booking Details</h5>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th>Event</th>
+                                    <td>{{ booking.event.title }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <td>{{ booking.event.date_time|date:"F d, Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Location</th>
+                                    <td>{{ booking.event.location }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Number of Tickets</th>
+                                    <td>{{ booking.num_tickets }}</td>
+                                </tr>
+                                <tr class="table-active">
+                                    <th>Total Amount</th>
+                                    <td class="h5 mb-0">₹{{ booking.total_amount|safe_price|floatformat:2 }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="payment-details mb-4">
+                        <h5>Payment Information</h5>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th>Payment Method</th>
+                                    <td>{{ booking.get_payment_method_display|default:"Not specified" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <td>{{ booking.payment_transaction_id|default:"Not provided" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Payment Date</th>
+                                    <td>{{ booking.payment_date|date:"F d, Y H:i"|default:"Not provided" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Status</th>
+                                    <td>
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fas fa-clock me-1"></i> Pending Verification
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% if booking.payment_notes %}
+                                <tr>
+                                    <th>Notes</th>
+                                    <td>{{ booking.payment_notes }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light">
+                        <div class="d-flex">
+                            <i class="fas fa-question-circle text-primary me-2 mt-1"></i>
+                            <div>
+                                <h6>Need help with your payment?</h6>
+                                <p class="mb-0">
+                                    If you have any questions about your payment or booking, please contact the event organizer.
+                                    You can find the contact information on the event page.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'booking_detail' pk=booking.id %}" class="btn btn-primary">
+                            <i class="fas fa-ticket-alt me-2"></i> View Booking Details
+                        </a>
+                        <a href="{% url 'event_detail' pk=booking.event.id %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i> Back to Event
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

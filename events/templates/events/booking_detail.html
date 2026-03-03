@@ -1,0 +1,445 @@
+{% extends 'events/base.html' %}
+{% load static %}
+{% load event_filters %}
+
+{% block title %}Booking Confirmation #{{ booking.id }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 1.5rem; padding-bottom: 2rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Success Alert -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Main Booking Confirmation Header -->
+            <div class="text-center mb-4">
+                <div class="booking-confirmation-header">
+                    <i class="fas fa-ticket-alt fa-4x text-primary mb-3"></i>
+                    <h1 class="display-5 fw-bold text-primary">Booking Confirmation</h1>
+                    <p class="lead text-muted">Reference #{{ booking.id }}</p>
+                </div>
+            </div>
+
+            <!-- Organizer Approval Status - Most Prominent -->
+            <div class="card shadow-lg mb-4 border-0">
+                <div class="card-header text-center py-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <h2 class="mb-0">
+                        <i class="fas fa-user-check me-2"></i>Organizer Approval Status
+                    </h2>
+                </div>
+                <div class="card-body text-center py-5">
+                    {% if booking.payment_status == 'verified' %}
+                    <!-- APPROVED STATUS -->
+                    <div class="approval-status approved">
+                        <div class="status-icon mb-4">
+                            <i class="fas fa-check-circle fa-6x text-success"></i>
+                        </div>
+                        <h2 class="status-title text-success mb-3">
+                            <i class="fas fa-thumbs-up me-2"></i>APPROVED BY ORGANIZER
+                        </h2>
+                        <div class="status-details">
+                            <div class="row text-center">
+                                <div class="col-md-4 mb-3">
+                                    <div class="status-item">
+                                        <i class="fas fa-shield-check fa-2x text-success mb-2"></i>
+                                        <h5 class="text-success">Payment Verified</h5>
+                                        <p class="text-muted">Your payment has been confirmed</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="status-item">
+                                        <i class="fas fa-ticket-alt fa-2x text-success mb-2"></i>
+                                        <h5 class="text-success">Tickets Secured</h5>
+                                        <p class="text-muted">Your seats are reserved</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="status-item">
+                                        <i class="fas fa-calendar-check fa-2x text-success mb-2"></i>
+                                        <h5 class="text-success">Ready for Event</h5>
+                                        <p class="text-muted">You're all set to attend</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% elif booking.payment_status == 'pending_verification' %}
+                    <!-- PENDING APPROVAL STATUS -->
+                    <div class="approval-status pending">
+                        <div class="status-icon mb-4">
+                            <i class="fas fa-hourglass-half fa-6x text-warning"></i>
+                        </div>
+                        <h2 class="status-title text-warning mb-3">
+                            <i class="fas fa-clock me-2"></i>WAITING FOR ORGANIZER APPROVAL
+                        </h2>
+                        <div class="status-details">
+                            <div class="row text-center">
+                                <div class="col-md-4 mb-3">
+                                    <div class="status-item">
+                                        <i class="fas fa-search fa-2x text-warning mb-2"></i>
+                                        <h5 class="text-warning">Under Review</h5>
+                                        <p class="text-muted">Organizer is checking your payment</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="status-item">
+                                        <i class="fas fa-envelope fa-2x text-warning mb-2"></i>
+                                        <h5 class="text-warning">Notification Sent</h5>
+                                        <p class="text-muted">Organizer has been notified</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="status-item">
+                                        <i class="fas fa-bell fa-2x text-warning mb-2"></i>
+                                        <h5 class="text-warning">You'll Be Notified</h5>
+                                        <p class="text-muted">We'll update you once approved</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="spinner-border text-warning me-2" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <span class="text-muted">Processing approval...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% elif booking.payment_status == 'rejected' %}
+                    <!-- DECLINED STATUS -->
+                    <div class="approval-status declined">
+                        <div class="status-icon mb-4">
+                            <i class="fas fa-times-circle fa-6x text-danger"></i>
+                        </div>
+                        <h2 class="status-title text-danger mb-3">
+                            <i class="fas fa-thumbs-down me-2"></i>DECLINED BY ORGANIZER
+                        </h2>
+                        <div class="status-details">
+                            <div class="row text-center">
+                                <div class="col-md-6 mb-3">
+                                    <div class="status-item">
+                                        <i class="fas fa-exclamation-triangle fa-2x text-danger mb-2"></i>
+                                        <h5 class="text-danger">Payment Issue</h5>
+                                        <p class="text-muted">Could not verify your payment</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="status-item">
+                                        <i class="fas fa-phone fa-2x text-danger mb-2"></i>
+                                        <h5 class="text-danger">Contact Needed</h5>
+                                        <p class="text-muted">Please reach out for assistance</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% else %}
+                    <!-- DEFAULT STATUS -->
+                    <div class="approval-status default">
+                        <div class="status-icon mb-4">
+                            <i class="fas fa-receipt fa-6x text-info"></i>
+                        </div>
+                        <h2 class="status-title text-info mb-3">
+                            <i class="fas fa-check me-2"></i>BOOKING SUBMITTED
+                        </h2>
+                        <div class="status-details">
+                            <p class="lead text-muted">Your booking has been successfully submitted</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Event Details Card -->
+            <div class="card shadow-sm mb-4 border-0">
+                <div class="card-header bg-info text-white text-center py-3">
+                    <h3 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>Event Details
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-4 text-center mb-3 mb-md-0">
+                            {% if booking.event.image %}
+                                <img src="{{ booking.event.image.url }}" alt="{{ booking.event.title }}"
+                                     class="img-fluid rounded shadow" style="max-height: 200px; width: 100%; object-fit: cover;">
+                            {% else %}
+                                <div class="event-placeholder bg-light rounded d-flex align-items-center justify-content-center"
+                                     style="height: 200px;">
+                                    <i class="fas fa-calendar-alt fa-4x text-muted"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <h2 class="text-primary mb-3">{{ booking.event.title }}</h2>
+                            <div class="event-info">
+                                <div class="row">
+                                    <div class="col-sm-6 mb-3">
+                                        <div class="info-item">
+                                            <i class="fas fa-calendar text-primary me-2"></i>
+                                            <strong>Date:</strong> {{ event_date }}
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 mb-3">
+                                        <div class="info-item">
+                                            <i class="fas fa-clock text-primary me-2"></i>
+                                            <strong>Time:</strong> {{ event_time }}
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 mb-3">
+                                        <div class="info-item">
+                                            <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                            <strong>Location:</strong> {{ booking.event.location }}
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 mb-3">
+                                        <div class="info-item">
+                                            <i class="fas fa-user text-primary me-2"></i>
+                                            <strong>Organizer:</strong> {{ booking.event.created_by.get_full_name|default:booking.event.created_by.username }}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% if booking.event.description %}
+                                <div class="mt-3">
+                                    <h6><i class="fas fa-info-circle text-primary me-2"></i>About This Event</h6>
+                                    <p class="text-muted">{{ booking.event.description|truncatewords:50 }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ticket Details Card -->
+            <div class="card shadow-sm mb-4 border-0">
+                <div class="card-header bg-success text-white text-center py-3">
+                    <h3 class="mb-0">
+                        <i class="fas fa-ticket-alt me-2"></i>Your Ticket Details
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-4">
+                            <div class="ticket-info-item">
+                                <div class="ticket-icon mb-3">
+                                    <i class="fas fa-hashtag fa-3x text-success"></i>
+                                </div>
+                                <h4 class="text-success">{{ booking.num_tickets }}</h4>
+                                <p class="text-muted">Ticket{{ booking.num_tickets|pluralize }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="ticket-info-item">
+                                <div class="ticket-icon mb-3">
+                                    <i class="fas fa-rupee-sign fa-3x text-success"></i>
+                                </div>
+                                <h4 class="text-success">{{ booking.event.price_per_seat|inr_currency }}</h4>
+                                <p class="text-muted">Per Ticket</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="ticket-info-item">
+                                <div class="ticket-icon mb-3">
+                                    <i class="fas fa-calculator fa-3x text-success"></i>
+                                </div>
+                                <h4 class="text-success">{{ booking.total_amount|inr_currency }}</h4>
+                                <p class="text-muted">Total Amount</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="ticket-info-item">
+                                <div class="ticket-icon mb-3">
+                                    <i class="fas fa-calendar-plus fa-3x text-success"></i>
+                                </div>
+                                <h4 class="text-success">{{ booking_date }}</h4>
+                                <p class="text-muted">Booking Date</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Information -->
+                    <div class="mt-4 pt-4 border-top">
+                        <h5 class="text-center mb-4">
+                            <i class="fas fa-credit-card me-2"></i>Payment Information
+                        </h5>
+                        <div class="row">
+                            {% if booking.payment_transaction_id %}
+                            <div class="col-md-6 mb-3">
+                                <div class="payment-info">
+                                    <strong><i class="fas fa-receipt me-2"></i>Transaction ID:</strong>
+                                    <span class="font-monospace">{{ booking.payment_transaction_id }}</span>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if booking.payment_method %}
+                            <div class="col-md-6 mb-3">
+                                <div class="payment-info">
+                                    <strong><i class="fas fa-credit-card me-2"></i>Payment Method:</strong>
+                                    <span class="text-capitalize">{{ booking.payment_method|payment_method_display }}</span>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if booking.upi_id %}
+                            <div class="col-md-6 mb-3">
+                                <div class="payment-info">
+                                    <strong><i class="fab fa-google-pay me-2"></i>UPI ID:</strong>
+                                    <span class="font-monospace">{{ booking.upi_id }}</span>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if booking.payment_notes %}
+                            <div class="col-12 mb-3">
+                                <div class="payment-info">
+                                    <strong><i class="fas fa-sticky-note me-2"></i>Payment Notes:</strong>
+                                    <p class="text-muted mt-1">{{ booking.payment_notes }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+                    <div class="row justify-content-center">
+                        {% if booking.payment_status == 'verified' or booking.status == 'confirmed' %}
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'download_ticket' booking.id %}" class="btn btn-success btn-lg w-100" target="_blank">
+                                <i class="fas fa-download me-2"></i>Download Ticket
+                            </a>
+                        </div>
+                        {% endif %}
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'my_bookings' %}" class="btn btn-outline-primary btn-lg w-100">
+                                <i class="fas fa-list me-2"></i>My Bookings
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'event_list' %}" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-search me-2"></i>Find More Events
+                            </a>
+                        </div>
+                    </div>
+
+                    {% if booking.payment_status == 'pending_verification' %}
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h6><i class="fas fa-info-circle me-2"></i>What happens next?</h6>
+                        <p class="text-muted mb-0">
+                            The organizer will verify your payment and update your booking status.
+                            You'll receive an email notification once your booking is confirmed.
+                        </p>
+                    </div>
+                    {% elif booking.payment_status == 'rejected' %}
+                    <div class="mt-4">
+                        <div class="d-flex gap-2 justify-content-center">
+                            <a href="{% url 'contact' %}?subject=Payment%20Issue%20-%20Booking%20%23{{ booking.id }}"
+                               class="btn btn-outline-danger">
+                                <i class="fas fa-envelope me-1"></i>Contact Support
+                            </a>
+                            <a href="{% url 'direct_booking' booking.event.id %}" class="btn btn-warning">
+                                <i class="fas fa-redo me-1"></i>Try Booking Again
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .booking-confirmation-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .approval-status {
+        padding: 2rem;
+    }
+
+    .status-icon {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    .status-item {
+        padding: 1rem;
+        border-radius: 10px;
+        transition: transform 0.3s ease;
+    }
+
+    .status-item:hover {
+        transform: translateY(-5px);
+    }
+
+    .ticket-info-item {
+        padding: 1.5rem;
+        border-radius: 15px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .ticket-info-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .ticket-icon {
+        background: white;
+        border-radius: 50%;
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .payment-info {
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #28a745;
+    }
+
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    }
+
+    .btn-lg {
+        padding: 0.75rem 1.5rem;
+        font-size: 1.1rem;
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}

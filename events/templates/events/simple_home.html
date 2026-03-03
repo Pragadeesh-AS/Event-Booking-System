@@ -1,0 +1,319 @@
+{% extends 'events/base.html' %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Discover Amazing Events Near You</h1>
+                <p class="lead mb-4">Find and book tickets for concerts, workshops, conferences, and more in just a few clicks.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{% url 'event_list' %}" class="btn btn-light btn-lg">
+                        <i class="fas fa-search me-2"></i>Browse Events
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'event_create' %}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-plus me-2"></i>Create Event
+                    </a>
+                    {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-user-plus me-2"></i>Sign Up
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <i class="fas fa-calendar-star" style="font-size: 8rem; opacity: 0.7;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Dashboard Section -->
+{% if user.is_authenticated %}
+<div class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Your Dashboard</h2>
+            <p class="lead text-muted">Manage your events and bookings all in one place</p>
+        </div>
+        <div class="row">
+            <!-- Organizer Dashboard -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar-plus me-2"></i>Event Organizer
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-6 text-center">
+                                <div class="p-3">
+                                    <i class="fas fa-calendar-alt text-primary" style="font-size: 2rem;"></i>
+                                    <h4 class="mb-0 mt-2">{{ total_events|default:0 }}</h4>
+                                    <small class="text-muted">Events Created</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3">
+                                    <i class="fas fa-clock text-warning" style="font-size: 2rem;"></i>
+                                    <h4 class="mb-0 mt-2">{{ pending_count|default:0 }}</h4>
+                                    <small class="text-muted">Pending Payments</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if has_created_events %}
+                            <div class="d-grid">
+                                <a href="{% url 'manage_payments' %}" class="btn btn-primary">
+                                    <i class="fas fa-money-bill-wave me-2"></i>Manage Payments
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-3">
+                                <i class="fas fa-plus-circle text-muted" style="font-size: 3rem;"></i>
+                                <p class="text-muted mt-2 mb-3">Start organizing events!</p>
+                                <a href="{% url 'event_create' %}" class="btn btn-primary">
+                                    <i class="fas fa-plus me-2"></i>Create Your First Event
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Dashboard -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 shadow">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-ticket-alt me-2"></i>My Bookings
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-6 text-center">
+                                <div class="p-3">
+                                    <i class="fas fa-ticket-alt text-success" style="font-size: 2rem;"></i>
+                                    <h4 class="mb-0 mt-2">{{ total_bookings|default:0 }}</h4>
+                                    <small class="text-muted">Total Bookings</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3">
+                                    <i class="fas fa-clock text-info" style="font-size: 2rem;"></i>
+                                    <h4 class="mb-0 mt-2">{{ pending_bookings_count|default:0 }}</h4>
+                                    <small class="text-muted">Pending Verification</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if recent_bookings %}
+                            <div class="d-grid">
+                                <a href="{% url 'my_bookings' %}" class="btn btn-success">
+                                    <i class="fas fa-list me-2"></i>View All Bookings
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-3">
+                                <i class="fas fa-search text-muted" style="font-size: 3rem;"></i>
+                                <p class="text-muted mt-2 mb-3">No bookings yet!</p>
+                                <a href="{% url 'event_list' %}" class="btn btn-success">
+                                    <i class="fas fa-search me-2"></i>Browse Events
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Event Categories Section -->
+<div class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Event Categories</h2>
+            <p class="lead text-muted">Discover events that match your interests</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="fas fa-music" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5>Concerts</h5>
+                        <p class="text-muted">Live music performances</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="fas fa-graduation-cap" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5>Workshops</h5>
+                        <p class="text-muted">Learn new skills</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="fas fa-users" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5>Conferences</h5>
+                        <p class="text-muted">Professional networking</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="fas fa-theater-masks" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5>Entertainment</h5>
+                        <p class="text-muted">Shows & performances</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Events -->
+<div class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-4 fw-bold">Upcoming Events</h2>
+            <p class="lead text-muted">Discover amazing events happening near you</p>
+        </div>
+
+        {% if upcoming_events %}
+        <div class="row g-4">
+            {% for event in upcoming_events %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow">
+                    <div class="position-relative">
+                        {% if event.image %}
+                            <img src="{{ event.image.url }}" alt="{{ event.title }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="fas fa-calendar-star text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                        <div class="position-absolute top-0 end-0 m-3">
+                            <span class="badge bg-primary fs-6">₹{{ event.price_per_seat }}</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ event.title }}</h5>
+                        <p class="card-text text-muted">{{ event.description|truncatewords:15 }}</p>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>{{ event.date_time|date:"M d, Y" }}
+                            </small><br>
+                            <small class="text-muted">
+                                <i class="fas fa-clock me-1"></i>{{ event.date_time|time:"H:i" }}
+                            </small><br>
+                            <small class="text-muted">
+                                <i class="fas fa-map-marker-alt me-1"></i>{{ event.location|truncatechars:30 }}
+                            </small><br>
+                            <small class="text-muted">
+                                <i class="fas fa-users me-1"></i>{{ event.available_seats }} seats available
+                            </small>
+                        </div>
+                        
+                        <div class="d-grid">
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'direct_booking' event.pk %}" class="btn btn-primary">
+                                    <i class="fas fa-ticket-alt me-2"></i>Book Now
+                                </a>
+                            {% else %}
+                                <a href="{% url 'login' %}?next={% url 'direct_booking' event.pk %}" class="btn btn-primary">
+                                    <i class="fas fa-ticket-alt me-2"></i>Book Now
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-5">
+            <a href="{% url 'event_list' %}" class="btn btn-outline-primary btn-lg me-3">
+                <i class="fas fa-th-large me-2"></i>View All Events
+            </a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'event_create' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus me-2"></i>Create Event
+            </a>
+            {% else %}
+            <a href="{% url 'register' %}" class="btn btn-success btn-lg">
+                <i class="fas fa-user-plus me-2"></i>Join Now
+            </a>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-times text-muted" style="font-size: 5rem;"></i>
+            <h4 class="mt-4">No Events Yet</h4>
+            <p class="text-muted">Be the first to create an amazing event!</p>
+            {% if user.is_authenticated %}
+            <a href="{% url 'event_create' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus me-2"></i>Create Your First Event
+            </a>
+            {% else %}
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-user-plus me-2"></i>Join Us to Create Events
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold">Why Choose Our Platform</h2>
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <div class="bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="fas fa-ticket-alt" style="font-size: 2rem;"></i>
+                </div>
+                <h3>Easy Booking</h3>
+                <p class="text-muted">Book your tickets in just a few clicks with our simple and intuitive interface.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="fas fa-shield-alt" style="font-size: 2rem;"></i>
+                </div>
+                <h3>Secure Payments</h3>
+                <p class="text-muted">Your transactions are secure with our encrypted payment processing system.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="fas fa-headset" style="font-size: 2rem;"></i>
+                </div>
+                <h3>24/7 Support</h3>
+                <p class="text-muted">Our dedicated support team is available round the clock to assist you.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

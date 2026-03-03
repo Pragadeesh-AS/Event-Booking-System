@@ -1,0 +1,915 @@
+{% extends 'events/base.html' %}
+{% load static %}
+{% load event_filters %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="booking-page">
+    <!-- Event Header -->
+    <section class="event-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="event-info">
+                        <h1 class="event-title">{{ event.title }}</h1>
+                        <div class="event-meta">
+                            <span class="meta-item">
+                                <i class="fas fa-calendar"></i>
+                                {{ event.date_time|date:"F j, Y" }}
+                            </span>
+                            <span class="meta-item">
+                                <i class="fas fa-clock"></i>
+                                {{ event.date_time|time:"g:i A" }}
+                            </span>
+                            <span class="meta-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                {{ event.location }}
+                            </span>
+                        </div>
+                        <div class="event-price">
+                            <span class="price-label">Ticket Price:</span>
+                            <span class="price-amount">₹{{ event.price_per_seat|safe_price|floatformat:0 }}</span>
+                            <span class="price-unit">per person</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <div class="availability-info">
+                        <div class="availability-number">{{ event.available_seats }}</div>
+                        <div class="availability-text">tickets available</div>
+                        <div class="availability-total">of {{ event.total_seats }} total</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Form Section -->
+    <section class="booking-form-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="booking-card">
+                        <div class="booking-header">
+                            <h2>
+                                <i class="fas fa-ticket-alt"></i>
+                                Book Your Tickets
+                            </h2>
+                            <p>Complete your booking in just a few steps</p>
+                        </div>
+
+                        <div class="booking-body">
+                            <form method="post" action="{% url 'direct_booking' event.id %}" class="booking-form">
+                                {% csrf_token %}
+                                
+                                <!-- Error Messages -->
+                                {% if booking_form.non_field_errors %}
+                                    <div class="error-alert">
+                                        {% for error in booking_form.non_field_errors %}
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            <span>{{ error }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                <!-- Step 1: Ticket Selection & Payment -->
+                                <div class="form-step">
+                                    <h3 class="step-title">
+                                        <span class="step-number">1</span>
+                                        Select Tickets & Complete Payment
+                                    </h3>
+
+                                    <!-- Ticket Selection -->
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-ticket-alt"></i>
+                                            How many tickets do you need?
+                                        </label>
+                                        <div class="input-wrapper">
+                                            {{ booking_form.num_tickets }}
+                                            <div class="input-note">Maximum {{ event.available_seats }} tickets available</div>
+                                        </div>
+                                        {% if booking_form.num_tickets.errors %}
+                                            <div class="field-error">{{ booking_form.num_tickets.errors|join:" " }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Price Calculation -->
+                                    <div class="price-calculation">
+                                        <div class="price-row">
+                                            <span>Ticket Price (₹{{ event.price_per_seat|safe_price|floatformat:0 }} × <span id="ticket-count">1</span>)</span>
+                                            <span id="subtotal">₹{{ event.price_per_seat|safe_price|floatformat:0 }}</span>
+                                        </div>
+                                        <div class="price-row">
+                                            <span>Service Fee</span>
+                                            <span class="free">FREE</span>
+                                        </div>
+                                        <div class="price-divider"></div>
+                                        <div class="price-total">
+                                            <span>Total Amount to Pay</span>
+                                            <span class="total-price" id="total-amount">₹{{ total_amount|safe_price|floatformat:0 }}</span>
+                                        </div>
+                                        {{ booking_form.total_amount }}
+                                    </div>
+
+                                    <!-- Payment Options -->
+                                    <div class="payment-options">
+                                        <h4 class="payment-title">
+                                            <i class="fas fa-mobile-alt"></i>
+                                            Pay via UPI
+                                        </h4>
+                                        <p class="payment-subtitle">Choose your preferred payment method</p>
+
+                                        <!-- Payment Method Selection -->
+                                        <div class="payment-method-selection">
+                                            <div class="method-option">
+                                                <input type="radio" id="upi_id_option" name="payment_option" value="upi_id" checked>
+                                                <label for="upi_id_option" class="method-label">
+                                                    <i class="fas fa-mobile-alt"></i>
+                                                    <div class="method-info">
+                                                        <span class="method-title">Pay with UPI ID</span>
+                                                        <span class="method-desc">Enter your UPI ID to complete payment</span>
+                                                    </div>
+                                                </label>
+                                            </div>
+
+                                            {% if event.payment_qr_code %}
+                                                <div class="method-option">
+                                                    <input type="radio" id="qr_code_option" name="payment_option" value="qr_code">
+                                                    <label for="qr_code_option" class="method-label">
+                                                        <i class="fas fa-qrcode"></i>
+                                                        <div class="method-info">
+                                                            <span class="method-title">Scan QR Code</span>
+                                                            <span class="method-desc">Scan QR code with any UPI app</span>
+                                                        </div>
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+
+                                        <!-- UPI ID Section -->
+                                        <div id="upi-id-section" class="payment-section">
+                                            <div class="section-header">
+                                                <i class="fas fa-mobile-alt"></i>
+                                                <span>Enter Your UPI ID</span>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">
+                                                    <i class="fas fa-at"></i>
+                                                    Your UPI ID
+                                                </label>
+                                                <div class="input-wrapper">
+                                                    {{ booking_form.upi_id }}
+                                                    <div class="input-note">Example: yourname@paytm, yourname@phonepe, yourname@gpay</div>
+                                                </div>
+                                                {% if booking_form.upi_id.errors %}
+                                                    <div class="field-error">{{ booking_form.upi_id.errors|join:" " }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <!-- QR Code Section -->
+                                        {% if event.payment_qr_code %}
+                                            <div id="qr-code-section" class="payment-section">
+                                                <div class="section-header">
+                                                    <i class="fas fa-qrcode"></i>
+                                                    <span>Scan QR Code to Pay</span>
+                                                </div>
+                                                <div class="qr-section">
+                                                    <div class="qr-header">
+                                                        <p>Scan this QR code with any UPI app to pay ₹<span id="qr-amount">{{ total_amount|safe_price|floatformat:0 }}</span></p>
+                                                    </div>
+                                                    <div class="qr-code-container">
+                                                        <img src="{{ event.payment_qr_code.url }}" alt="Payment QR Code" class="qr-code">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+
+                                        <!-- Transaction Details -->
+                                        <div class="transaction-section">
+                                            <h5>
+                                                <i class="fas fa-receipt"></i>
+                                                After Payment
+                                            </h5>
+                                            <div class="form-group">
+                                                <label class="form-label">
+                                                    <i class="fas fa-hashtag"></i>
+                                                    Transaction/Reference ID
+                                                </label>
+                                                <div class="input-wrapper">
+                                                    {{ booking_form.payment_transaction_id }}
+                                                    <div class="input-note">Enter the transaction ID you received after payment</div>
+                                                </div>
+                                                {% if booking_form.payment_transaction_id.errors %}
+                                                    <div class="field-error">{{ booking_form.payment_transaction_id.errors|join:" " }}</div>
+                                                {% endif %}
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label">
+                                                    <i class="fas fa-sticky-note"></i>
+                                                    Additional Notes (Optional)
+                                                </label>
+                                                <div class="input-wrapper">
+                                                    {{ booking_form.payment_notes }}
+                                                    <div class="input-note">Any additional information about your payment</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Hidden payment method field - will be updated by JavaScript -->
+                                        <input type="hidden" name="payment_method" value="upi_id" id="hidden_payment_method">
+
+                                        <!-- Complete Booking Button -->
+                                        <button type="submit" name="book_tickets" value="1" class="btn-complete" id="complete-booking-btn">
+                                            <i class="fas fa-check-circle"></i>
+                                            Complete Booking - ₹<span id="button-amount">{{ total_amount|safe_price|floatformat:0 }}</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+
+                            </form>
+                        </div>
+
+                        <!-- Security Footer -->
+                        <div class="booking-footer">
+                            <div class="security-badges">
+                                <div class="badge-item">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span>Secure Payment</span>
+                                </div>
+                                <div class="badge-item">
+                                    <i class="fas fa-lock"></i>
+                                    <span>SSL Protected</span>
+                                </div>
+                                <div class="badge-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Instant Confirmation</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Global Styles */
+    .booking-page {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: linear-gradient(135deg, #f8fafc 0%, #e6fffa 100%);
+        min-height: 100vh;
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+    }
+
+    /* Event Header */
+    .event-header {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .event-title {
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: #2d3748;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .event-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #666;
+        font-weight: 500;
+    }
+
+    .meta-item i {
+        color: #667eea;
+        font-size: 1.1rem;
+    }
+
+    .event-price {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        font-size: 1.25rem;
+    }
+
+    .price-label {
+        color: #666;
+        font-weight: 500;
+    }
+
+    .price-amount {
+        color: #38a169;
+        font-weight: 900;
+        font-size: 1.5rem;
+    }
+
+    .price-unit {
+        color: #666;
+        font-size: 1rem;
+    }
+
+    /* Availability Info */
+    .availability-info {
+        text-align: center;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-radius: 20px;
+    }
+
+    .availability-number {
+        font-size: 3rem;
+        font-weight: 900;
+        margin-bottom: 0.5rem;
+    }
+
+    .availability-text {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .availability-total {
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+
+    /* Booking Card */
+    .booking-card {
+        background: white;
+        border-radius: 25px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .booking-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2.5rem 2rem;
+        text-align: center;
+    }
+
+    .booking-header h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .booking-header p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+
+    .booking-body {
+        padding: 3rem 2rem;
+    }
+
+    /* Form Steps */
+    .form-step {
+        margin-bottom: 3rem;
+        padding-bottom: 2rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .form-step:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .step-title {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 2rem;
+    }
+
+    .step-number {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 1.1rem;
+    }
+
+    /* Form Groups */
+    .form-group {
+        margin-bottom: 2rem;
+    }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.75rem;
+        font-size: 1rem;
+    }
+
+    .form-label i {
+        color: #667eea;
+        font-size: 1.1rem;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .form-control, .form-select {
+        width: 100%;
+        padding: 1rem 1.25rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+        color: #2d3748;
+    }
+
+    .form-control:focus, .form-select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .input-note {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .field-error {
+        color: #e53e3e;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .field-error::before {
+        content: '⚠';
+        font-size: 1rem;
+    }
+
+    /* Price Calculation */
+    .price-calculation {
+        background: linear-gradient(135deg, #f8fafc 0%, #e6fffa 100%);
+        border: 2px solid #81e6d9;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-top: 2rem;
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        font-size: 1rem;
+    }
+
+    .price-row:last-of-type {
+        margin-bottom: 0;
+    }
+
+    .price-row .free {
+        color: #38a169;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .price-divider {
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #81e6d9, transparent);
+        margin: 1.5rem 0;
+    }
+
+    .price-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #2d3748;
+        padding-top: 1rem;
+        border-top: 2px solid #81e6d9;
+    }
+
+    .total-price {
+        color: #38a169;
+        font-size: 1.5rem;
+    }
+
+    /* Payment Options */
+    .payment-options {
+        margin-top: 2rem;
+        padding: 2rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #e6fffa 100%);
+        border: 2px solid #81e6d9;
+        border-radius: 20px;
+    }
+
+    .payment-title {
+        color: #2d3748;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .payment-title i {
+        color: #667eea;
+        font-size: 1.3rem;
+    }
+
+    .payment-subtitle {
+        color: #666;
+        margin: 0 0 2rem 0;
+        font-size: 1rem;
+    }
+
+    /* Payment Method Selection */
+    .payment-method-selection {
+        margin-bottom: 2rem;
+    }
+
+    .method-option {
+        margin-bottom: 1rem;
+    }
+
+    .method-option:last-child {
+        margin-bottom: 0;
+    }
+
+    .method-option input[type="radio"] {
+        display: none;
+    }
+
+    .method-label {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.5rem;
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+
+    .method-label:hover {
+        border-color: #667eea;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+    }
+
+    .method-option input[type="radio"]:checked + .method-label {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #f8fafc 0%, #e6fffa 100%);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+    }
+
+    .method-label i {
+        color: #667eea;
+        font-size: 1.5rem;
+        min-width: 24px;
+    }
+
+    .method-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .method-title {
+        font-weight: 700;
+        color: #2d3748;
+        font-size: 1.1rem;
+    }
+
+    .method-desc {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    /* Payment Sections */
+    .payment-section {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 1.5rem;
+        font-size: 1.1rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .section-header i {
+        color: #667eea;
+        font-size: 1.2rem;
+    }
+
+    .qr-unavailable {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #666;
+        font-style: italic;
+        padding: 1rem;
+        background: #f8fafc;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .qr-unavailable i {
+        color: #667eea;
+    }
+
+    .transaction-section {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .transaction-section h5 {
+        color: #2d3748;
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin: 0 0 1.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .transaction-section h5 i {
+        color: #667eea;
+    }
+
+    /* Buttons */
+    .btn-continue, .btn-complete {
+        width: 100%;
+        padding: 1.25rem 2rem;
+        border: none;
+        border-radius: 15px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        margin-top: 2rem;
+    }
+
+    .btn-continue {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-continue:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+        color: white;
+    }
+
+    .btn-complete {
+        background: linear-gradient(135deg, #38a169 0%, #48bb78 100%);
+        color: white;
+        box-shadow: 0 8px 25px rgba(56, 161, 105, 0.4);
+    }
+
+    .btn-complete:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(56, 161, 105, 0.6);
+        color: white;
+    }
+
+    /* Payment Method Info */
+    .payment-method-info h4 {
+        color: #2d3748;
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 0 0 1.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: #f8fafc;
+        border-radius: 15px;
+        border: 2px solid #e2e8f0;
+    }
+
+    .payment-method-info h4 i {
+        color: #667eea;
+    }
+
+    /* QR Code Section */
+    .qr-section {
+        text-align: center;
+        padding: 2rem;
+        background: #f8fafc;
+        border-radius: 20px;
+        border: 2px solid #e2e8f0;
+    }
+
+    .qr-header h5 {
+        color: #2d3748;
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .qr-header p {
+        color: #666;
+        margin: 0 0 2rem 0;
+    }
+
+    .qr-code-container {
+        display: inline-block;
+        padding: 1.5rem;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .qr-code {
+        max-width: 200px;
+        height: auto;
+        border-radius: 10px;
+    }
+
+    /* Card Form */
+    .form-row {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .form-group.half {
+        flex: 1;
+    }
+
+    /* Error Alert */
+    .error-alert {
+        background: linear-gradient(135deg, #fed7d7 0%, #feb2b2 100%);
+        color: #742a2a;
+        padding: 1rem 1.5rem;
+        border-radius: 15px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border: 2px solid #feb2b2;
+    }
+
+    /* Booking Footer */
+    .booking-footer {
+        background: #f8fafc;
+        padding: 2rem;
+        border-top: 2px solid #e2e8f0;
+    }
+
+    .security-badges {
+        display: flex;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .badge-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: #666;
+    }
+
+    .badge-item i {
+        font-size: 1.5rem;
+        color: #38a169;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .event-title {
+            font-size: 2rem;
+        }
+
+        .event-meta {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .availability-number {
+            font-size: 2rem;
+        }
+
+        .booking-body {
+            padding: 2rem 1.5rem;
+        }
+
+        .form-row {
+            flex-direction: column;
+        }
+
+        .security-badges {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .event-header, .booking-card {
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .form-step {
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .form-step:nth-child(1) { animation-delay: 0.1s; }
+    .form-step:nth-child(2) { animation-delay: 0.2s; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- No JavaScript as requested -->
+{% endblock %}

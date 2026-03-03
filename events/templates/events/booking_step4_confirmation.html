@@ -1,0 +1,393 @@
+{% extends 'events/base.html' %}
+{% load static %}
+{% load event_filters %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Progress Bar -->
+            <div class="mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-success">Step 1</span>
+                    <span class="badge bg-success">Step 2</span>
+                    <span class="badge bg-success">Step 3</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: 100%"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <small class="text-success">Select Tickets</small>
+                    <small class="text-success">Payment & Details</small>
+                    <small class="text-success fw-bold">Confirmation</small>
+                </div>
+            </div>
+
+            <!-- Success Message -->
+            <div class="text-center mb-5">
+                <div class="success-icon mb-4">
+                    <i class="fas fa-check-circle text-success"></i>
+                </div>
+                <h2 class="text-success fw-bold mb-3">Booking Submitted Successfully!</h2>
+                <p class="lead text-muted">Your booking has been received and is pending organizer approval.</p>
+            </div>
+
+            <!-- Booking Details Card -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-ticket-alt me-2"></i>Booking Confirmation
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h6 class="fw-bold text-primary mb-3">{{ event.title }}</h6>
+                            
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <div class="info-item">
+                                        <i class="fas fa-hashtag text-muted me-2"></i>
+                                        <div>
+                                            <small class="text-muted d-block">Booking Reference</small>
+                                            <strong class="text-primary">{{ booking.booking_reference|default:booking.id }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="info-item">
+                                        <i class="fas fa-calendar text-muted me-2"></i>
+                                        <div>
+                                            <small class="text-muted d-block">Event Date</small>
+                                            <strong>{{ event.date_time|date:"M d, Y" }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="info-item">
+                                        <i class="fas fa-clock text-muted me-2"></i>
+                                        <div>
+                                            <small class="text-muted d-block">Event Time</small>
+                                            <strong>{{ event.date_time|time:"H:i" }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="info-item">
+                                        <i class="fas fa-map-marker-alt text-muted me-2"></i>
+                                        <div>
+                                            <small class="text-muted d-block">Location</small>
+                                            <strong>{{ event.location }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="info-item">
+                                        <i class="fas fa-ticket-alt text-muted me-2"></i>
+                                        <div>
+                                            <small class="text-muted d-block">Number of Tickets</small>
+                                            <strong>{{ booking.num_tickets }} ticket{{ booking.num_tickets|pluralize }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="info-item">
+                                        <i class="fas fa-credit-card text-muted me-2"></i>
+                                        <div>
+                                            <small class="text-muted d-block">Payment Method</small>
+                                            <strong>
+                                                {% if booking.payment_method == 'upi_id' %}
+                                                    <i class="fas fa-mobile-alt me-1"></i>UPI ID
+                                                {% elif booking.payment_method == 'scanner' %}
+                                                    <i class="fas fa-qrcode me-1"></i>QR Scanner
+                                                {% elif booking.payment_method == 'card' %}
+                                                    <i class="fas fa-credit-card me-1"></i>Credit/Debit Card
+                                                {% else %}
+                                                    {{ booking.payment_method|title }}
+                                                {% endif %}
+                                            </strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="amount-card">
+                                <h6 class="text-muted mb-2">Total Amount</h6>
+                                <div class="display-6 text-success fw-bold">₹{{ booking.total_amount|safe_price|floatformat:0 }}</div>
+                                <small class="text-muted">Paid</small>
+                            </div>
+                            
+                            <div class="status-card mt-3">
+                                <div class="status-indicator pending">
+                                    <i class="fas fa-clock me-2"></i>
+                                    <span>Pending Approval</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Information -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="fas fa-hourglass-half me-2"></i>What Happens Next?
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item completed">
+                            <div class="timeline-marker">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Booking Submitted</h6>
+                                <small class="text-muted">Your booking details have been received</small>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item active">
+                            <div class="timeline-marker">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Waiting for Organizer Approval</h6>
+                                <small class="text-muted">The organizer will verify your payment and approve your booking</small>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-marker">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Confirmation Email</h6>
+                                <small class="text-muted">You'll receive an email confirmation once approved</small>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-marker">
+                                <i class="fas fa-download"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Download Tickets</h6>
+                                <small class="text-muted">Download your tickets and enjoy the event!</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Organizer Contact -->
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <h6 class="text-muted mb-3">
+                        <i class="fas fa-user-tie me-2"></i>Event Organizer
+                    </h6>
+                    <div class="d-flex align-items-center">
+                        <div class="organizer-avatar me-3">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ event.created_by.get_full_name|default:event.created_by.username }}</h6>
+                            <small class="text-muted">{{ event.created_by.email }}</small>
+                        </div>
+                        <div>
+                            <small class="text-muted">Contact for any queries</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center">
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{% url 'booking_detail' booking.id %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-eye me-2"></i>View Booking Details
+                    </a>
+                    <a href="{% url 'my_bookings' %}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-list me-2"></i>My Bookings
+                    </a>
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-home me-2"></i>Back to Home
+                    </a>
+                </div>
+            </div>
+
+            <!-- Important Notes -->
+            <div class="alert alert-info mt-5">
+                <div class="d-flex align-items-start">
+                    <i class="fas fa-info-circle text-info me-3 mt-1"></i>
+                    <div>
+                        <h6 class="mb-2">Important Notes:</h6>
+                        <ul class="mb-0 small">
+                            <li>Keep your booking reference number safe: <strong>{{ booking.booking_reference|default:booking.id }}</strong></li>
+                            <li>You will receive email updates about your booking status</li>
+                            <li>Contact the organizer if you have any questions about the event</li>
+                            <li>Tickets will be available for download once your booking is approved</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.success-icon {
+    font-size: 5rem;
+}
+
+.info-item {
+    display: flex;
+    align-items-center;
+    margin-bottom: 1rem;
+}
+
+.amount-card {
+    background: #f8f9fc;
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.status-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem;
+    border: 2px solid #ffc107;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+
+.status-indicator.pending {
+    color: #856404;
+}
+
+.organizer-avatar {
+    width: 50px;
+    height: 50px;
+    background: #4e73df;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e3e6f0;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -2rem;
+    width: 2rem;
+    height: 2rem;
+    background: #e3e6f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.8rem;
+}
+
+.timeline-item.completed .timeline-marker {
+    background: #1cc88a;
+}
+
+.timeline-item.active .timeline-marker {
+    background: #f6c23e;
+    color: #856404;
+}
+
+.progress-bar {
+    transition: width 0.3s ease;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+}
+
+@media (max-width: 768px) {
+    .d-flex.justify-content-center {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .timeline {
+        padding-left: 1.5rem;
+    }
+    
+    .timeline-marker {
+        left: -1.5rem;
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+    
+    .success-icon {
+        font-size: 3rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add some celebration animation
+    setTimeout(function() {
+        const successIcon = document.querySelector('.success-icon i');
+        if (successIcon) {
+            successIcon.style.animation = 'bounce 1s ease-in-out';
+        }
+    }, 500);
+});
+
+// Add bounce animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes bounce {
+        0%, 20%, 60%, 100% {
+            transform: translateY(0);
+        }
+        40% {
+            transform: translateY(-20px);
+        }
+        80% {
+            transform: translateY(-10px);
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

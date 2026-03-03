@@ -1,0 +1,140 @@
+{% extends 'events/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 1.5rem; padding-bottom: 2rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">{{ title }}</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Basic Information -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Event Information</h5>
+                            </div>
+                            <div class="card-body">
+                                {{ form.title|as_crispy_field }}
+                                {{ form.description|as_crispy_field }}
+                                {{ form.location|as_crispy_field }}
+                                {{ form.date_time|as_crispy_field }}
+                                {{ form.image|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <!-- Ticket Information -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Ticket Information</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.total_seats|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.price_per_seat|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Information -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Payment Information</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Add your payment details to receive payments from attendees. You can add a UPI ID and/or upload a QR code.
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        {{ form.upi_id|as_crispy_field }}
+                                        <small class="form-text text-muted">
+                                            Your UPI ID (e.g., yourname@upi)
+                                        </small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.payment_qr_code|as_crispy_field }}
+                                        <small class="form-text text-muted">
+                                            Upload a QR code for UPI payments (recommended size: 500x500px)
+                                        </small>
+                                        {% if form.instance.payment_qr_code %}
+                                            <div class="mt-2">
+                                                <img src="{{ form.instance.payment_qr_code.url }}" alt="Current QR Code" class="img-thumbnail" style="max-width: 150px;">
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-warning">
+                                    <span class="me-2">⚠</span>
+                                    Attendees will be asked to make payments using the provided UPI ID or by scanning the QR code.
+                                    They will need to include the booking ID as a reference when making the payment.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% if form.instance.pk %}{% url 'event_detail' form.instance.pk %}{% else %}{% url 'event_list' %}{% endif %}"
+                               class="btn btn-outline-secondary">
+                                <span class="me-2">×</span>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <span class="me-2">⊡</span>Save Event
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize datetime picker
+    document.addEventListener('DOMContentLoaded', function() {
+        // This would be replaced with an actual datetime picker library
+        // For example, using flatpickr or tempus-dominus
+        console.log('Initialize datetime picker here');
+        
+        // Show/hide QR code preview when file is selected
+        const qrCodeInput = document.getElementById('id_payment_qr_code');
+        const qrCodePreview = document.getElementById('qr-code-preview');
+        
+        if (qrCodeInput) {
+            qrCodeInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        if (!qrCodePreview) {
+                            const preview = document.createElement('div');
+                            preview.id = 'qr-code-preview';
+                            preview.className = 'mt-2';
+                            qrCodeInput.parentNode.insertBefore(preview, qrCodeInput.nextSibling);
+                        }
+                        document.getElementById('qr-code-preview').innerHTML = `
+                            <p class="text-muted">New QR Code:</p>
+                            <img src="${e.target.result}" alt="QR Code Preview" class="img-thumbnail" style="max-width: 150px;">
+                        `;
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

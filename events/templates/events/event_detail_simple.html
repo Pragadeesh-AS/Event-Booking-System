@@ -1,0 +1,586 @@
+{% extends 'events/base.html' %}
+{% load static %}
+
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        {% if event.image %}
+            <div class="hero-image" style="background-image: url('{{ event.image.url }}');">
+        {% else %}
+            <div class="hero-gradient">
+        {% endif %}
+            <div class="hero-overlay">
+                <div class="container">
+                    <div class="row align-items-center min-vh-50">
+                        <div class="col-lg-8">
+                            <h1 class="hero-title">{{ event.title }}</h1>
+                            <p class="hero-subtitle">{{ event.description|truncatewords:25 }}</p>
+                            <div class="hero-meta">
+                                <span><i class="fas fa-calendar"></i> {{ event.date_time|date:"F j, Y" }}</span>
+                                <span><i class="fas fa-clock"></i> {{ event.date_time|time:"g:i A" }}</span>
+                                <span><i class="fas fa-map-marker-alt"></i> {{ event.location }}</span>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 text-center">
+                            <div class="price-card">
+                                <div class="price-amount">₹{{ event.price_per_seat|floatformat:0 }}</div>
+                                <div class="price-label">per ticket</div>
+                                <div class="availability">{{ event.available_seats }}/{{ event.total_seats }} available</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container py-5">
+        <div class="row">
+            <!-- Event Details -->
+            <div class="col-lg-8">
+                <!-- Organizer Info -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="organizer-avatar">
+                                {{ event.created_by.first_name|first|default:event.created_by.username|first|upper }}
+                            </div>
+                            <div class="ms-3">
+                                <h6 class="mb-0">{{ event.created_by.get_full_name|default:event.created_by.username }}</h6>
+                                <small class="text-muted">Event Organizer</small>
+                            </div>
+                            {% if user == event.created_by %}
+                                <div class="ms-auto">
+                                    <a href="{% url 'event_update' event.pk %}" class="btn btn-outline-primary btn-sm me-2">Edit</a>
+                                    <a href="{% url 'event_delete' event.pk %}" class="btn btn-outline-danger btn-sm">Delete</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event Details Grid -->
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-3">
+                        <div class="info-card">
+                            <i class="fas fa-calendar-alt text-primary"></i>
+                            <div>
+                                <h6>Date</h6>
+                                <p>{{ event.date_time|date:"l, F j, Y" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="info-card">
+                            <i class="fas fa-clock text-success"></i>
+                            <div>
+                                <h6>Time</h6>
+                                <p>{{ event.date_time|time:"g:i A" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="info-card">
+                            <i class="fas fa-map-marker-alt text-warning"></i>
+                            <div>
+                                <h6>Location</h6>
+                                <p>{{ event.location }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="info-card">
+                            <i class="fas fa-users text-info"></i>
+                            <div>
+                                <h6>Capacity</h6>
+                                <p>{{ event.total_seats }} attendees</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-info-circle me-2"></i>About This Event</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>{{ event.description|linebreaksbr }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Sidebar -->
+            <div class="col-lg-4">
+                <div class="booking-card sticky-top">
+                    <div class="booking-header">
+                        <h4><i class="fas fa-ticket-alt me-2"></i>Book Tickets</h4>
+                    </div>
+                    <div class="booking-body">
+                        {% if event.available_seats > 0 %}
+                            {% if user.is_authenticated %}
+                                {% if user != event.created_by %}
+                                    <!-- Booking Form -->
+                                    <form method="post" action="{% url 'event_detail' event.id %}">
+                                        {% csrf_token %}
+                                        
+                                        <!-- Error Messages -->
+                                        {% if booking_form.non_field_errors %}
+                                            <div class="alert alert-danger">
+                                                {% for error in booking_form.non_field_errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+
+                                        <!-- Number of Tickets -->
+                                        <div class="mb-3">
+                                            <label class="form-label">Number of Tickets</label>
+                                            {{ booking_form.num_tickets }}
+                                            <div class="form-text">Max {{ event.available_seats }} available</div>
+                                        </div>
+
+                                        <!-- Total Amount -->
+                                        <div class="total-section mb-3">
+                                            <div class="d-flex justify-content-between">
+                                                <span>Total Amount:</span>
+                                                <strong>₹{{ total_amount|floatformat:0 }}</strong>
+                                            </div>
+                                            {{ booking_form.total_amount }}
+                                        </div>
+
+                                        <!-- Payment Method -->
+                                        <div class="mb-3">
+                                            <label class="form-label">Payment Method</label>
+                                            {{ booking_form.payment_method }}
+                                        </div>
+
+                                        <!-- Show Payment Details Button -->
+                                        {% if not selected_payment_method %}
+                                            <button type="submit" name="select_payment_method" class="btn btn-primary w-100 mb-3">
+                                                Continue to Payment
+                                            </button>
+                                        {% endif %}
+
+                                        <!-- Payment Details -->
+                                        {% if selected_payment_method %}
+                                            <div class="payment-section">
+                                                <h6 class="mb-3">
+                                                    {% if selected_payment_method == 'upi_id' %}
+                                                        UPI Payment
+                                                    {% elif selected_payment_method == 'scanner' %}
+                                                        QR Code Payment
+                                                    {% elif selected_payment_method == 'card' %}
+                                                        Card Payment
+                                                    {% else %}
+                                                        {{ selected_payment_method|title }}
+                                                    {% endif %}
+                                                </h6>
+
+                                                <!-- UPI ID -->
+                                                {% if selected_payment_method == 'upi_id' %}
+                                                    <div class="mb-3">
+                                                        <label class="form-label">UPI ID</label>
+                                                        {{ booking_form.upi_id }}
+                                                        <div class="form-text">e.g., yourname@paytm</div>
+                                                    </div>
+                                                {% endif %}
+
+                                                <!-- QR Code -->
+                                                {% if selected_payment_method == 'scanner' %}
+                                                    {% if event.payment_qr_code %}
+                                                        <div class="text-center mb-3">
+                                                            <p>Scan with any UPI app:</p>
+                                                            <img src="{{ event.payment_qr_code.url }}" alt="QR Code" class="img-fluid" style="max-width: 200px;">
+                                                        </div>
+                                                    {% else %}
+                                                        <div class="alert alert-warning">QR code not available</div>
+                                                    {% endif %}
+                                                {% endif %}
+
+                                                <!-- Card Details -->
+                                                {% if selected_payment_method == 'card' %}
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Card Number</label>
+                                                        {{ booking_form.card_number }}
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Cardholder Name</label>
+                                                        {{ booking_form.card_holder_name }}
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-6">
+                                                            <label class="form-label">Expiry</label>
+                                                            {{ booking_form.card_expiry }}
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label class="form-label">CVV</label>
+                                                            {{ booking_form.card_cvv }}
+                                                        </div>
+                                                    </div>
+                                                {% endif %}
+
+                                                <!-- Transaction ID -->
+                                                <div class="mb-3">
+                                                    <label class="form-label">Transaction ID</label>
+                                                    {{ booking_form.transaction_id }}
+                                                    <div class="form-text">Enter payment reference</div>
+                                                </div>
+
+                                                <!-- Notes -->
+                                                <div class="mb-3">
+                                                    <label class="form-label">Notes (Optional)</label>
+                                                    {{ booking_form.payment_notes }}
+                                                </div>
+
+                                                <!-- Complete Booking -->
+                                                <button type="submit" name="book_tickets" class="btn btn-success w-100">
+                                                    Complete Booking
+                                                </button>
+                                            </div>
+                                        {% endif %}
+                                    </form>
+
+                                {% else %}
+                                    <!-- Organizer View -->
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-crown fa-3x text-warning mb-3"></i>
+                                        <h5>Event Organizer</h5>
+                                        <p class="text-muted">You cannot book your own event</p>
+                                        <a href="{% url 'event_update' event.pk %}" class="btn btn-outline-primary">Edit Event</a>
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                <!-- Login Required -->
+                                <div class="text-center py-4">
+                                    <i class="fas fa-sign-in-alt fa-3x text-primary mb-3"></i>
+                                    <h5>Login Required</h5>
+                                    <p class="text-muted">Please login to book tickets</p>
+                                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary w-100 mb-2">Login</a>
+                                    <a href="{% url 'register' %}" class="btn btn-outline-primary w-100">Register</a>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <!-- Sold Out -->
+                            <div class="text-center py-4">
+                                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                                <h5>Sold Out</h5>
+                                <p class="text-muted">All tickets have been sold</p>
+                                <a href="{% url 'event_list' %}" class="btn btn-outline-primary w-100">Find Other Events</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section */
+    .hero-section {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-image {
+        background-size: cover;
+        background-position: center;
+        height: 60vh;
+        position: relative;
+    }
+
+    .hero-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        height: 60vh;
+        position: relative;
+    }
+
+    .hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        color: white;
+    }
+
+    .min-vh-50 {
+        min-height: 50vh;
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 900;
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .hero-subtitle {
+        font-size: 1.25rem;
+        margin-bottom: 2rem;
+        opacity: 0.9;
+    }
+
+    .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2rem;
+    }
+
+    .hero-meta span {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+    }
+
+    /* Price Card */
+    .price-card {
+        background: rgba(255, 255, 255, 0.95);
+        color: #333;
+        padding: 2rem;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        backdrop-filter: blur(10px);
+    }
+
+    .price-amount {
+        font-size: 3rem;
+        font-weight: 900;
+        color: #28a745;
+        margin-bottom: 0.5rem;
+    }
+
+    .price-label {
+        font-size: 1rem;
+        color: #666;
+        margin-bottom: 1rem;
+    }
+
+    .availability {
+        font-size: 0.9rem;
+        color: #007bff;
+        font-weight: 600;
+    }
+
+    /* Organizer Avatar */
+    .organizer-avatar {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    /* Info Cards */
+    .info-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-left: 4px solid transparent;
+    }
+
+    .info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .info-card i {
+        font-size: 2rem;
+        width: 50px;
+        text-align: center;
+    }
+
+    .info-card h6 {
+        margin: 0;
+        font-weight: 700;
+        color: #333;
+    }
+
+    .info-card p {
+        margin: 0;
+        color: #666;
+    }
+
+    /* Booking Card */
+    .booking-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow: hidden;
+        top: 2rem;
+    }
+
+    .booking-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .booking-header h4 {
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .booking-body {
+        padding: 2rem;
+    }
+
+    /* Form Styling */
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Total Section */
+    .total-section {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 10px;
+        border-left: 4px solid #28a745;
+    }
+
+    /* Payment Section */
+    .payment-section {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 15px;
+        margin-top: 1rem;
+        border: 2px solid #e9ecef;
+    }
+
+    /* Buttons */
+    .btn {
+        border-radius: 10px;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+    }
+
+    /* Cards */
+    .card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-bottom: 2px solid #dee2e6;
+        border-radius: 15px 15px 0 0 !important;
+    }
+
+    /* Alerts */
+    .alert {
+        border-radius: 10px;
+        border: none;
+    }
+
+    .alert-danger {
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        color: #721c24;
+    }
+
+    .alert-warning {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        color: #856404;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+
+        .hero-meta {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .price-amount {
+            font-size: 2rem;
+        }
+
+        .booking-card {
+            position: static !important;
+            margin-top: 2rem;
+        }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card, .info-card, .booking-card {
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .info-card:nth-child(1) { animation-delay: 0.1s; }
+    .info-card:nth-child(2) { animation-delay: 0.2s; }
+    .info-card:nth-child(3) { animation-delay: 0.3s; }
+    .info-card:nth-child(4) { animation-delay: 0.4s; }
+</style>
+{% endblock %}
